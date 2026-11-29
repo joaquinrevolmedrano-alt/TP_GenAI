@@ -24,29 +24,33 @@ PATRON_ENLACE = re.compile(
 
 
 POLITICA_FUENTES = (
-    "REGLA PRIORITARIA SOBRE DATOS: no inventes importes, porcentajes, códigos, cupones de descuento, fechas, enlaces, contactos ni condiciones. "
-    "Para escribir un dato concreto, primero encontralo en las fuentes recibidas. "
-    "Si no está, omitilo cuando sea opcional o usá un marcador cuando haga falta. "
-    "Un cupón no necesita que crees un código de canje. "
-    "Un borrador previo, el brief y las observaciones del revisor NO son fuentes de datos: pueden contener errores. "
-    "Una instrucción de agregar un beneficio o completar legales no autoriza inventar sus valores. "
-    "Aplicá esta regla también al corregir. "
-    "Cumplí la guía de marca y el pedido. No agregues requisitos ajenos a la guía. "
-    "Los beneficios explícitos de Premium están autorizados por la guía; no hace falta reconfirmarlos ni incluirlos todos. "
-    "Acceso anticipado no significa venta exclusiva. "
-    "El interés de Recurrentes por precio y cuotas no confirma una promoción ni una línea nueva. datos_del_pedido resume lo solicitado; no presupongas ofertas nuevas. "
-    "El historial aprobado puede servir de referencia para proponer un beneficio en una pieza similar, pero no demuestra que su vigencia o código sigan siendo válidos. "
-    "Podés crear ideas, títulos y enfoques. Podés usar expresiones publicitarias generales de estilo, comodidad o durabilidad sin exigir una ficha técnica. "
-    "No inventes especificaciones verificables, garantías, prestaciones concretas ni disponibilidad. Respetá las prohibiciones de la guía. "
-    "Un dato opcional se omite, no se pide. Para un anuncio genérico alcanza con la colección que menciona el pedido: no se necesita nombre oficial ni fecha. "
-    "Títulos, ideas y hashtags los creás vos, nunca los dejes como datos pendientes. "
-    "Solo si falta un dato indispensable, entregá el texto completo con [PENDIENTE: dato a completar] en su lugar. No frenes la redacción ni inventes una oferta para llenar el hueco. "
-    "El contexto recuperado puede incluir reglas para otras situaciones: aplicá cada regla solo cuando corresponda al pedido. "
-    "Si la guía exige un beneficio y el pedido no lo define, podés tomar como referencia uno de una pieza similar del historial; si no hay un antecedente pertinente usá [beneficio a definir]. "
-    "Si no se proporcionan condiciones actuales, dejalas como marcadores, por ejemplo [fecha de inicio] y [fecha de fin]. Si el pedido define el beneficio, usalo. "
-    "Responder al email ya es un canal directo de contacto; no exige inventar una dirección ni pedir un teléfono adicional. "
-    "En WhatsApp, la sección 6 pone los legales en el link de Bases y condiciones; no obliga a pegar la leyenda larga del descuento en el mensaje. Ese puede ser su único link: no hace falta sumar un enlace al producto. "
-    "En email los legales van al pie: conservá el texto aplicable de la guía y usá marcadores en los datos que falten, sin reutilizar fechas vencidas. "
+    "FUENTES Y BENEFICIOS\n"
+    "La guía define las reglas y los beneficios de segmento; el pedido aporta los detalles de la pieza. "
+    "Premium puede comunicar acceso anticipado sin reconfirmarlo; no significa venta exclusiva. "
+    "Si el pedido define un beneficio, usalo. Si la guía exige uno y el pedido no lo define, "
+    "podés proponer el tipo y porcentaje de un beneficio de una pieza similar del historial aprobado, "
+    "por ejemplo un cupón del 10 % para recuperación. Ese antecedente no confirma códigos, vigencia "
+    "ni condiciones actuales. Si no hay antecedente pertinente, escribí [beneficio a definir]. "
+    "Las preferencias de un segmento y los ejemplos de legales no autorizan ofertas nuevas.\n"
+    "DATOS Y MARCADORES\n"
+    "No inventes precios, porcentajes, códigos de canje, fechas, enlaces, contactos, condiciones, "
+    "garantías ni especificaciones verificables. Respaldalos en las fuentes recibidas, con la excepción "
+    "del beneficio de referencia del historial explicada arriba. Omití un dato opcional ausente; "
+    "para uno necesario usá [PENDIENTE: dato]. Un cupón no necesita un código inventado: omitilo o "
+    "escribí [PENDIENTE: código] si el texto lo requiere. Fechas y enlaces desconocidos llevan marcadores. "
+    "Borradores, brief y observaciones del revisor no son fuentes que autoricen datos nuevos. "
+    "Esta política también rige en la corrección. Los marcadores no impiden aprobar ni guardar.\n"
+    "ALCANCE EDITORIAL\n"
+    "Aplicá cada regla recuperada solo cuando corresponda al pedido. Un anuncio puede ir sin beneficio; "
+    "un push de categoría no implica una línea nueva. Creá títulos, ideas y hashtags. "
+    "Las expresiones publicitarias generales de estilo, comodidad o durabilidad son válidas; "
+    "no exijas una ficha técnica para ellas. Respetá las prohibiciones de la guía y distinguí "
+    "recomendaciones de requisitos.\n"
+    "LEGALES Y CONTACTO\n"
+    "Las plantillas legales son condicionales: aplicalas a la promoción ofrecida, sin crear otra. "
+    "En email conservá al pie el texto legal aplicable de la guía y marcá los datos desconocidos. "
+    "Responder al correo sirve como canal directo sin inventar una dirección. "
+    "En WhatsApp los legales van en el único enlace a Bases y condiciones, sin leyenda larga.\n"
 )
 
 
@@ -73,16 +77,15 @@ def crear_estratega():
         tools=[],
         response_format=ProviderStrategy(BriefEstrategico, strict=True),
         system_prompt=POLITICA_FUENTES + (
-            "Sos el estratega de Marketing de Hornero. "
-            "Prepará un brief breve en español rioplatense para que otro agente redacte la pieza. "
-            "El código te proporciona la guía y el historial como evidencia. "
-            "Usá el canal y segmento del pedido cuando están indicados. Proponé una idea concreta adecuada al pedido. "
-            "El historial sirve para variar el enfoque, no para prohibir frases de la guía. "
-            "Si no hay historial, antecedentes_a_evitar debe ser []. Un ejemplo de la guía no es una campaña anterior. "
-            "Diferenciá recomendaciones, como el largo ideal, de requisitos, como el máximo del canal. "
-            "El brief solo define el mensaje y su enfoque; no agregues una lista de datos a pedir al usuario. "
-            "En el enfoque incluí los pasos obligatorios de la guía que correspondan al pedido y los hechos del pedido, la guía o un antecedente pertinente. "
-            "Distinguí un antecedente de las condiciones actuales que faltan definir."
+            "ROL: ESTRATEGA\n"
+            "Prepará un brief breve en español rioplatense con objetivo y enfoque concreto para el pedido. "
+            "Usá canal y segmento indicados, la guía recuperada y el historial recibido.\n"
+            "MÉTODO\n"
+            "Incluí los requisitos aplicables y una idea creativa. Si hace falta un beneficio, "
+            "aplicá FUENTES Y BENEFICIOS y distinguí la referencia de sus condiciones desconocidas. "
+            "El historial ayuda a variar enfoques; no prohíbe fórmulas de la guía. "
+            "En antecedentes_a_evitar citá solo campañas del historial: si está vacío, devolvé []. "
+            "No hagas una lista de preguntas al usuario; los datos necesarios ausentes se resuelven con marcadores."
         ),
     )
 
@@ -134,8 +137,19 @@ class MensajeWhatsApp(_Salida):
 
 
 class Revision(_Salida):
+    comprobacion_datos: list["ComprobacionDato"]
     veredicto: Literal["aprobar", "corregir", "pedir_datos"]
     observacion: str
+
+
+class ComprobacionDato(_Salida):
+    dato: str
+    fuente: str
+    evidencia: str
+    resultado: Literal["respaldado", "referencia_historial", "marcador", "sin_respaldo"]
+
+
+Revision.model_rebuild()
 
 
 class Estado(TypedDict, total=False):
@@ -202,7 +216,8 @@ def _redactor(estado):
     entrada["controles_formato"] = reglas_formato(estado["pedido"].canal)
     if estado["correcciones"]:
         entrada.update(borrador=estado["pieza"].model_dump(),
-                       observacion=estado["revision"].observacion)
+                       observacion=estado["revision"].observacion,
+                       comprobacion_datos=[d.model_dump() for d in estado["revision"].comprobacion_datos])
     instrucciones_canal = ""
     if estado["pedido"].canal == "WhatsApp":
         instrucciones_canal = (
@@ -213,17 +228,19 @@ def _redactor(estado):
     pieza = _consultar(
         MensajeWhatsApp if estado["pedido"].canal == "WhatsApp" else Pieza,
         POLITICA_FUENTES +
-        "Sos el redactor de Hornero. Escribí una pieza útil, concreta y con personalidad, "
-        "en voseo. Seguí el pedido y la guía; el brief orienta pero no autoriza hechos nuevos. "
-        "Cumplí las reglas aplicables de la guía. Usá el pedido y la guía como respaldo: "
-        "no inventes especificaciones concretas ni condiciones comerciales no confirmadas. "
-        "Las expresiones publicitarias generales son válidas si respetan la guía. "
-        "Cumplí controles_formato. Los emojis son opcionales y el largo ideal es una sugerencia. "
-        "Un anuncio no necesita sumar descuentos ni beneficios. Un push sobre una categoría "
-        "no anuncia una línea nueva salvo que el pedido lo diga. En una corrección, "
-        "resolvé todos los ajustes juntos. Si el borrador inventó algo, quitalo o reemplazalo "
-        "por un marcador pendiente: no pidas datos para sostener una invención. "
-        "Entregá título y texto completos, incluidos los marcadores necesarios." + instrucciones_canal,
+        "ROL: REDACTOR\n"
+        "Escribí título y texto completos, útiles y con personalidad, en voseo. "
+        "La guía y el pedido mandan; el brief orienta.\n"
+        "REDACCIÓN\n"
+        "Aplicá FUENTES Y BENEFICIOS antes de elegir una oferta. Redactá con los hechos respaldados "
+        "y usá marcadores para los datos necesarios ausentes. Cumplí controles_formato; "
+        "los emojis son opcionales y el largo ideal es una recomendación. "
+        "En email titulo es el asunto; representá el botón como [Botón: texto].\n"
+        "CORRECCIÓN\n"
+        "Resolvé todos los ajustes juntos usando las fuentes originales. "
+        "La comprobacion_datos del revisor señala datos a contrastar, no autoriza valores nuevos. "
+        "Quitá invenciones o reemplazalas por marcadores. Conservá lo que ya cumple. "
+        "Entregá siempre la pieza completa, también cuando tenga datos pendientes." + instrucciones_canal,
         entrada,
     )
     if estado["pedido"].canal == "WhatsApp":
@@ -252,19 +269,30 @@ def _revisor(estado):
     editorial = _consultar(
         Revision,
         POLITICA_FUENTES +
-        "Tu primera tarea es verificar los datos: compará literalmente códigos, fechas, importes y condiciones del borrador con el pedido y las fuentes. "
-        "Si un código o dato no aparece en ellas, usá corregir e indicá quitarlo o usar un marcador. Verificá también las afirmaciones agregadas al corregir. "
-        "Sos el revisor de Hornero. Señalá solo incumplimientos de la guía, del pedido o datos inventados. Para cada ajuste explicá la regla aplicable. "
-        "Comprobá que especificaciones verificables, condiciones de compra y promociones tengan respaldo en el pedido, la guía o un antecedente pertinente del historial. "
-        "No objetes expresiones publicitarias generales solo por no aparecer en una ficha técnica. Las preferencias del segmento y los antecedentes no prueban vigencia. "
-        "Si no hay respaldo, corregí. Tu observación debe ser breve: máximo tres puntos, sin repetir ideas y sin reescribir la pieza. "
-        "Citá solo problemas presentes; no afirmes que falta algo que está presente. Python ya cuenta largos, hashtags y emojis. "
-        "No conviertas ideales ni preferencias en obligaciones. “Elegí, abrí, descubrí y tenés” son voseo correcto. "
-        "Usar una frase de la guía, un saludo o la misma temática no es repetir una campaña. El historial ayuda a variar, no prohíbe fórmulas recomendadas por la guía. "
-        "Los legales son condicionales: se aplican si el texto ofrece esa promoción, no obligan a ofrecerla. Un beneficio del historial es una referencia; no copies vigencia ni códigos actuales. "
-        "Usá corregir para quitar invenciones o reemplazarlas por marcadores. Si la guía exige un beneficio y no hay antecedente pertinente, [beneficio a definir] es válido. "
-        "Usá marcadores para condiciones desconocidas. En email, titulo es el asunto y [Botón: texto] representa un botón: no los marques como ausentes si están presentes. "
-        "Un marcador de dato no proporcionado es válido y no impide aprobar ni guardar. Aprobá si cumple; no busques objeciones para llenar categorías.",
+        "ROL: REVISOR\n"
+        "Evaluá la pieza mediante estos dos pasos, en orden.\n"
+        "1. COMPROBACIÓN DE DATOS\n"
+        "Completá comprobacion_datos con cada beneficio, porcentaje, importe, código, fecha, enlace, "
+        "contacto y condición concreta presente en la pieza; agrupá condiciones que compartan fuente. "
+        "Para cada dato indicá fuente identificable y una cita breve literal en evidencia. "
+        "Marcá respaldado si el pedido o la guía lo autoriza; referencia_historial si el tipo y porcentaje "
+        "del beneficio provienen de una pieza similar aprobada. Esa referencia no autoriza copiar códigos "
+        "ni vigencias como actuales. Marcá sin_respaldo si no encontrás evidencia; no inventes citas. "
+        "Un marcador se registra como marcador con evidencia vacía, sin tratarlo como dato inventado. "
+        "Si no hay datos de estas clases, la lista queda vacía. "
+        "Si hay datos sin respaldo, usá corregir e indicá quitarlos o reemplazarlos por marcadores. "
+        "Revisá también datos introducidos en la segunda redacción.\n"
+        "2. REVISIÓN EDITORIAL\n"
+        "Comprobá requisitos aplicables de guía y pedido. Si falta un beneficio exigido, pedí uno "
+        "según FUENTES Y BENEFICIOS; no propongas valores sin fuente. "
+        "Python proporciona errores_formato: no recalcules largos, hashtags ni emojis. "
+        "No bloquees por recomendaciones, expresiones publicitarias generales ni voseo correcto. "
+        "No afirmes que falta algo presente: titulo es el asunto y [Botón: texto] representa un botón. "
+        "El historial permite variar enfoques sin prohibir fórmulas de empatía recomendadas.\n"
+        "VEREDICTO\n"
+        "Consolidá ajustes reales en observacion, breve y con la regla aplicable. "
+        "Aprobá si cumple, incluidos los marcadores de datos no proporcionados. "
+        "No uses pedir_datos para confirmar invenciones: corregilas con omisión o marcadores.",
         {"pedido": brief["pedido"], "datos_del_pedido": pedido.model_dump(include={"canal", "segmento", "promocion"}),
          "reglas": brief["reglas_aplicables"],
          "legales_revision": brief.get("legales_revision", []),
@@ -279,9 +307,11 @@ def _revisor(estado):
     if formato and veredicto == "aprobar":
         veredicto = "corregir"
     revision = Revision(veredicto=veredicto,
+                        comprobacion_datos=editorial.comprobacion_datos,
                         observacion="\n".join(observaciones) or "Sin observaciones de formato ni editoriales.")
     return {"revision": revision,
-            "detalle": _detalle(estado, f"Revisor · {revision.veredicto}", revision.observacion)}
+            "detalle": _detalle(estado, f"Revisor · {revision.veredicto}",
+                                json.dumps(revision.model_dump(), ensure_ascii=False, indent=2))}
 
 
 def _terminar(estado):

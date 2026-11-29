@@ -12,7 +12,7 @@ Fuente única del estado actual. Última revisión: 29/11/2026. Mati D asume las
 | E1-01 | Tres roles con StateGraph y una ronda de corrección | Implementado | Mati D | `etapa1/agentes.py`; falta evaluación editorial final |
 | E1-02 | RAG persistente y herramientas de historial | Implementado | Mati D | `etapa1/rag_guia.py`, `tools.py` |
 | E1-03 | Pruebas técnicas reproducibles, UI y Groq | Hecho | Mati D | Seis tests OK; RAG real, AppTest en ambas entradas, Groq real y HTTP 200; ver bitácora |
-| E1-04 | Evaluar cuatro consultas oficiales contra guía y pedido | En curso | Mati D | Se permite usar un beneficio de referencia del historial y marcar condiciones faltantes; pendiente validar el comportamiento real. Ver bitácora |
+| E1-04 | Evaluar cuatro consultas oficiales contra guía y pedido | En curso | Mati D | 24 tests y script sin API OK. Comparación puntual: 20B contradice respaldo del historial; 120B (97,3 s) mejora ese aspecto y aprueba, pero altera legales y cita evidencia incorrecta. Evaluación editorial sigue abierta; ver bitácora 29/11 |
 | E1-05 | Guardar y revisar piezas de entrega | Pendiente | Mati D | CSV conserva las ocho filas originales |
 | E1-06 | Validar largos, hashtags y máximos de emojis con Python | Hecho | Mati D | `etapa1/validaciones.py`; límites y Unicode verificados; 16 tests totales OK |
 | E1-07 | Consolidar los ajustes del revisor antes de corregir | Hecho | Mati D | Revisión simple y conjunta contra guía/pedido; controles de formato en Python; las categorías obligatorias se retiraron en E1-09 |

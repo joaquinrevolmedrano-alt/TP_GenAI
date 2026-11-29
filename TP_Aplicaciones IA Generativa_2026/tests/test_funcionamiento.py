@@ -16,6 +16,30 @@ from streamlit.testing.v1 import AppTest
 
 
 class FlujoTest(unittest.TestCase):
+    def test_comprobacion_del_revisor_se_muestra_y_llega_a_la_correccion(self):
+        revision = agentes.Revision(
+            comprobacion_datos=[agentes.ComprobacionDato(
+                dato="CODIGO_INVENTADO", fuente="Sin fuente", evidencia="",
+                resultado="sin_respaldo")],
+            veredicto="corregir", observacion="Reemplazar el código por un marcador.")
+        estado = {
+            "pedido": agentes.Pedido(canal="Email", segmento=None, promocion="ninguna",
+                                     guardar=False, es_marketing=True),
+            "brief": {"pedido": "Recuperar clientes", "reglas_aplicables": {},
+                      "estrategia": {}, "historial": []},
+            "pieza": agentes.Pieza(titulo="Queremos mejorar", texto="CODIGO_INVENTADO"),
+            "correcciones": 1,
+        }
+        with patch.object(agentes, "_consultar", return_value=revision):
+            revisado = agentes._revisor(estado)
+        self.assertEqual(revisado["revision"].comprobacion_datos, revision.comprobacion_datos)
+        self.assertIn("sin_respaldo", revisado["detalle"][-1]["contenido"])
+        estado.update(revisado)
+        with patch.object(agentes, "_consultar", return_value=estado["pieza"]) as consultar:
+            agentes._redactor(estado)
+        self.assertEqual(consultar.call_args.args[2]["comprobacion_datos"],
+                         [revision.comprobacion_datos[0].model_dump()])
+
     def setUp(self):
         self.temporal = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporal.cleanup)
@@ -41,7 +65,7 @@ class FlujoTest(unittest.TestCase):
                 return agentes.Pieza(titulo="Pieza de prueba",
                                      texto="Conocé la colección. #HorneroEnCasa #Exterior #Colección")
             veredicto = next(revisiones)
-            return agentes.Revision(veredicto=veredicto, observacion="Observación de prueba.")
+            return agentes.Revision(comprobacion_datos=[], veredicto=veredicto, observacion="Observación de prueba.")
 
         brief = {"pedido": "Pedido de prueba", "reglas_aplicables": {}, "historial": [],
                  "estrategia": {"objetivo": "Comunicar", "enfoque": "Colección",
@@ -94,7 +118,7 @@ class FlujoTest(unittest.TestCase):
                 return pedido
             if esquema is agentes.MensajeWhatsApp:
                 return agentes.MensajeWhatsApp(cuerpo=pieza.texto)
-            return agentes.Revision(veredicto="pedir_datos", observacion="Guía sección 6: falta enlace a bases.")
+            return agentes.Revision(comprobacion_datos=[], veredicto="pedir_datos", observacion="Guía sección 6: falta enlace a bases.")
         brief = {"pedido": "WhatsApp con 15%", "reglas_aplicables": {}, "historial": [], "estrategia": {}}
         with patch.object(agentes, "_consultar", side_effect=consultar) as consulta, \
                 patch.object(agentes, "preparar_brief", return_value=brief):
@@ -114,7 +138,7 @@ class FlujoTest(unittest.TestCase):
             "pieza": agentes.Pieza(titulo="Colección", texto="Elegi " + "x" * 2200 + " 🌿✨🏡🌞"),
         }
         with patch.object(agentes, "_consultar", return_value=agentes.Revision(
-                veredicto="corregir", observacion="Voz y tono: corregí Elegi por Elegí.")):
+                comprobacion_datos=[], veredicto="corregir", observacion="Voz y tono: corregí Elegi por Elegí.")):
             revision = agentes._revisor(estado)["revision"]
         self.assertEqual(revision.veredicto, "corregir")
         for hallazgo in ("2200", "hashtags", "#HorneroEnCasa", "emojis", "Elegí"):
@@ -128,7 +152,7 @@ class FlujoTest(unittest.TestCase):
             "pieza": agentes.Pieza(titulo="Colección", texto="Elegi la colección."),
         }
         with patch.object(agentes, "_consultar", return_value=agentes.Revision(
-                veredicto="pedir_datos", observacion="Corregí Elegi por Elegí. Sección 6: falta vigencia.")):
+                comprobacion_datos=[], veredicto="pedir_datos", observacion="Corregí Elegi por Elegí. Sección 6: falta vigencia.")):
             revision = agentes._revisor(estado)["revision"]
         self.assertEqual(revision.veredicto, "pedir_datos")
         self.assertIn("hashtags", revision.observacion)
@@ -143,7 +167,7 @@ class FlujoTest(unittest.TestCase):
             "pieza": agentes.Pieza(titulo="Aires acondicionados", texto="Abre la app"),
         }
         with patch.object(agentes, "_consultar", return_value=agentes.Revision(
-                veredicto="aprobar", observacion="Cumple.")):
+                comprobacion_datos=[], veredicto="aprobar", observacion="Cumple.")):
             revision = agentes._revisor(estado)["revision"]
         self.assertEqual(revision.veredicto, "aprobar")
 
@@ -155,7 +179,7 @@ class FlujoTest(unittest.TestCase):
             "pieza": agentes.Pieza(titulo="", texto="Consultá [PENDIENTE: enlace a bases]"),
         }
         with patch.object(agentes, "_consultar", return_value=agentes.Revision(
-                veredicto="aprobar", observacion="Cumple.")):
+                comprobacion_datos=[], veredicto="aprobar", observacion="Cumple.")):
             estado.update(agentes._revisor(estado))
         resultado = agentes._terminar(estado)
         self.assertEqual(estado["revision"].veredicto, "aprobar")
@@ -171,7 +195,7 @@ class FlujoTest(unittest.TestCase):
             "pieza": agentes.Pieza(titulo="Queremos mejorar", texto="Hola, {nombre}. [beneficio a definir]"),
         }
         with patch.object(agentes, "_consultar", return_value=agentes.Revision(
-                veredicto="aprobar", observacion="Cumple.")):
+                comprobacion_datos=[], veredicto="aprobar", observacion="Cumple.")):
             estado.update(agentes._revisor(estado))
         resultado = agentes._terminar(estado)
         self.assertEqual(estado["revision"].veredicto, "aprobar")
