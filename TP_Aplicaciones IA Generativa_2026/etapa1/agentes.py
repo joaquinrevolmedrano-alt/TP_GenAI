@@ -120,7 +120,7 @@ class BriefEstrategico(_Salida):
     requiere_contacto_directo: bool
 
 
-def _llm(*, esfuerzo="high", max_salida=1024):
+def _llm(*, esfuerzo="medium", max_salida=1024):
     load_dotenv(Path(__file__).resolve().parents[1] / ".env")
     return ChatGroq(model=os.getenv("HORNERO_MODELO", "openai/gpt-oss-120b"),
                     temperature=0, reasoning_effort=esfuerzo, max_tokens=max_salida,
@@ -129,7 +129,7 @@ def _llm(*, esfuerzo="high", max_salida=1024):
 
 def crear_estratega():
     return create_agent(
-        model=_llm(esfuerzo="high", max_salida=2048),
+        model=_llm(esfuerzo="medium", max_salida=2048),
         tools=[],
         response_format=ProviderStrategy(BriefEstrategico, strict=True),
         system_prompt=POLITICA_FUENTES + (
@@ -250,9 +250,9 @@ class Estado(TypedDict, total=False):
 
 @lru_cache(maxsize=None)
 def _agente(esquema, instrucciones):
-    max_salida = 3072 if esquema is Revision else 2048 if esquema in (Pieza, MensajeWhatsApp) else 1024
+    max_salida = 4096 if esquema in (Pieza, MensajeWhatsApp) else 3072 if esquema is Revision else 1024
     return create_agent(
-        _llm(esfuerzo="high", max_salida=max_salida),
+        _llm(esfuerzo="medium", max_salida=max_salida),
         tools=[], response_format=ProviderStrategy(esquema, strict=True), system_prompt=instrucciones,
     )
 

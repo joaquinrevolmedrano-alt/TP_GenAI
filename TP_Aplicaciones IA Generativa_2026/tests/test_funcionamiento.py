@@ -24,7 +24,7 @@ class FlujoTest(unittest.TestCase):
                 patch.object(llm.client, "create", side_effect=RuntimeError("sin red")) as enviar:
             with self.assertRaisesRegex(RuntimeError, "sin red"):
                 agentes.crear_estratega().invoke({"messages": [{"role": "user", "content": "Prueba"}]})
-        construir.assert_called_once_with(esfuerzo="high", max_salida=2048)
+        construir.assert_called_once_with(esfuerzo="medium", max_salida=2048)
         formato = enviar.call_args.kwargs["response_format"]["json_schema"]
         self.assertTrue(formato["strict"])
         for objeto in [formato["schema"], *formato["schema"].get("$defs", {}).values()]:
@@ -36,7 +36,7 @@ class FlujoTest(unittest.TestCase):
                 patch.object(agentes, "ChatGroq") as construir:
             agentes._llm(max_salida=2048)
         construir.assert_called_once_with(
-            model="openai/gpt-oss-120b", temperature=0, reasoning_effort="high",
+            model="openai/gpt-oss-120b", temperature=0, reasoning_effort="medium",
             max_tokens=2048, timeout=45, max_retries=2)
 
     def test_diagnostico_del_proveedor_identifica_error_sin_exponer_mensaje(self):
@@ -51,6 +51,16 @@ class FlujoTest(unittest.TestCase):
             "param": "response_format",
         })
         self.assertNotIn("contenido sensible", str(diagnostico))
+
+    def test_redactor_tiene_presupuesto_de_salida_ampliado(self):
+        for esquema in (agentes.Pieza, agentes.MensajeWhatsApp):
+            with self.subTest(esquema=esquema.__name__):
+                agentes._agente.cache_clear()
+                with patch.object(agentes, "_llm", return_value="modelo") as construir, \
+                        patch.object(agentes, "create_agent"):
+                    agentes._agente(esquema, "instrucciones")
+                construir.assert_called_once_with(esfuerzo="medium", max_salida=4096)
+        agentes._agente.cache_clear()
 
     def test_esquema_estricto_del_clasificador_exige_todos_los_campos(self):
         from langchain_groq import ChatGroq
