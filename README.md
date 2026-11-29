@@ -47,7 +47,18 @@ python -m streamlit run main.py
 
 Abrir la dirección que imprime Streamlit. La interfaz es local, los embeddings y FAISS se ejecutan localmente y el modelo generativo usa Groq. La primera consulta RAG puede descargar el modelo de embeddings. El CSV editorial está en `datos/etapa1/contenidos_aprobados.csv`.
 
-La Etapa 2 aún no tiene aplicación ejecutable.
+## Ejecutar la Etapa 2
+
+Solo necesita la clave de Groq en `.env`. Las bases SQLite de RRHH y Supply se generan solas desde los CSV de `datos/etapa2/` la primera vez que se usan. Desde la carpeta del TP, con el entorno activo:
+
+```bash
+cd etapa2
+python -m streamlit run main.py
+```
+
+Los modelos de attrition y de ventas ya están entrenados en `etapa2/modelos/`; para reentrenarlos se puede ejecutar `python entrenar_attrition.py` y `python entrenar_ventas.py`. El pronóstico del clima usa el server MCP (requiere internet) y cae al CSV si falla.
+
+El orquestador delega en Marketing (reutiliza `etapa1/`), RRHH y Supply. Las decisiones, los resultados y los errores corregidos están en `etapa2/criterios.md`.
 
 ## Ejecutar los ejemplos originales
 
@@ -73,7 +84,7 @@ python scripts/verificar_funcionamiento.py
 python scripts/verificar_funcionamiento.py --live
 ```
 
-Las pruebas unitarias verifican rutas del grafo, persistencia temporal e interfaz con el modelo simulado. El script comprueba imports, RAG real y arranque de interfaces. `--live` verifica además el recorrido completo de Marketing con Groq; consume API y requiere clave. No califica calidad editorial ni prueba un flujo de clima todavía no implementado.
+Las pruebas unitarias verifican rutas del grafo, persistencia temporal e interfaz con el modelo simulado. El script comprueba imports, RAG real y arranque de interfaces. `--live` verifica además el recorrido completo de Marketing con Groq; consume API y requiere clave. No califica calidad editorial ni prueba un flujo de clima todavía no implementado. `verificar_funcionamiento.py` cubre también la Etapa 2 (bases SQLite, manual, modelos, clima y orquestador); con `--live` suma Groq y el MCP de clima reales.
 
 ## Colaboración
 
