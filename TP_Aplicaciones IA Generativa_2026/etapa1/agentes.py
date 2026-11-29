@@ -57,6 +57,40 @@ class _Salida(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class ErrorProveedorPorEtapa(Exception):
+    """Error de proveedor con la fase que lo produjo, sin retener prompts ni respuestas."""
+
+    def __init__(self, etapa, error):
+        super().__init__(etapa)
+        self.etapa = etapa
+        self.error = error
+
+
+def _llamar_con_etapa(etapa, operacion):
+    try:
+        return operacion()
+    except APIError as error:
+        raise ErrorProveedorPorEtapa(etapa, error) from error
+
+
+def _diagnostico_proveedor(etapa, error):
+    """Devuelve solo metadatos seguros; nunca mensaje, cuerpo, prompts ni credenciales."""
+    cuerpo = getattr(error, "body", None)
+    datos = cuerpo.get("error", cuerpo) if isinstance(cuerpo, dict) else {}
+    diagnostico = {
+        "etapa": etapa,
+        "tipo": type(error).__name__,
+        "status_http": getattr(error, "status_code", None),
+    }
+    for clave in ("code", "type", "param"):
+        valor = datos.get(clave) if isinstance(datos, dict) else None
+        if valor is None and clave == "code":
+            valor = getattr(error, "code", None)
+        if isinstance(valor, (str, int, float, bool)):
+            diagnostico[clave] = valor
+    return diagnostico
+
+
 class BeneficioElegido(_Salida):
     descripcion: str
     valor: str | None
@@ -291,7 +325,7 @@ def _proyeccion(contexto, rol):
 
 def _estratega(estado):
     pregunta = estado["pregunta"]
-    pedido = _consultar(
+    pedido = _llamar_con_etapa("Clasificador", lambda: _consultar(
         Pedido,
         "Identificá los datos explícitos de un pedido de contenido de Marketing para Hornero. "
         "Si el pedido dice email, correo o mail, el canal es Email. Si dice Instagram, WhatsApp, "
@@ -305,13 +339,16 @@ def _estratega(estado):
         "vigencia copia solo fechas o duración explícitas de la promoción en este pedido; "
         "si no se indican, es null. No uses historial ni fecha del sistema para completarla.",
         pregunta,
-    )
+    ))
     if not pedido.es_marketing or pedido.canal is None:
         mensaje = ("¿Para qué canal querés la pieza?" if pedido.es_marketing
                    else "Puedo ayudarte a generar piezas de marketing para Hornero.")
         return {"pedido": pedido, "respuesta": mensaje}
-    brief = preparar_brief(pregunta, canal=pedido.canal, segmento=pedido.segmento,
-                           promocion=pedido.promocion, vigencia=pedido.vigencia)
+    brief = _llamar_con_etapa(
+        "Estratega",
+        lambda: preparar_brief(pregunta, canal=pedido.canal, segmento=pedido.segmento,
+                               promocion=pedido.promocion, vigencia=pedido.vigencia),
+    )
     contexto = _crear_contexto(brief, pedido)
     return {"pedido": pedido, "brief": brief, "correcciones": 0,
             "contexto": contexto,
@@ -335,7 +372,7 @@ def _redactor(estado):
             "El código añade el único link y los legales como enlace a bases. No incluyas "
             "links, marcadores de enlaces, botones ni la leyenda legal dentro del cuerpo."
         )
-    pieza = _consultar(
+    pieza = _llamar_con_etapa("Redactor", lambda: _consultar(
         MensajeWhatsApp if estado["pedido"].canal == "WhatsApp" else Pieza,
         POLITICA_FUENTES +
         "ROL: REDACTOR\n"
@@ -365,7 +402,7 @@ def _redactor(estado):
         "Quitá invenciones o reemplazalas por marcadores. Conservá lo que ya cumple. "
         "Entregá siempre la pieza completa, también cuando tenga datos pendientes." + instrucciones_canal,
         entrada,
-    )
+    ))
     if estado["pedido"].canal == "WhatsApp":
         pieza = Pieza(titulo="", texto=pieza.cuerpo)
         fuentes = brief["pedido"] + " " + json.dumps(brief["reglas_aplicables"], ensure_ascii=False)
@@ -392,7 +429,7 @@ def _revisor(estado):
     contexto = estado.get("contexto") or _crear_contexto(brief, pedido)
     fuentes = contexto.fuentes
     formato = validar_formato(pedido.canal, pieza.titulo, pieza.texto)
-    editorial = _consultar(
+    editorial = _llamar_con_etapa("Revisor", lambda: _consultar(
         Revision,
         POLITICA_FUENTES +
         "ROL: REVISOR\n"
@@ -439,7 +476,7 @@ def _revisor(estado):
         {**_proyeccion(contexto, "revisor"),
          "pieza": pieza.model_dump(),
          "errores_formato": formato},
-    )
+    ))
     errores_evidencia = comprobar_citas(
         [dato.model_dump() for dato in editorial.comprobacion_datos], fuentes)
     errores_evidencia.extend(comprobar_contacto(
@@ -500,6 +537,15 @@ def _grafo():
 def responder(pregunta: str) -> dict:
     try:
         estado = _grafo().invoke({"pregunta": pregunta})
+    except ErrorProveedorPorEtapa as error:
+        diagnostico = _diagnostico_proveedor(error.etapa, error.error)
+        limitado = isinstance(error.error, RateLimitError)
+        mensaje = ("Groq alcanzó su límite temporal. Probá de nuevo más tarde." if limitado
+                   else "Groq no pudo completar el pedido. Probá de nuevo.")
+        return {"respuesta": mensaje, "detalle": [{
+            "titulo": "Diagnóstico técnico",
+            "contenido": json.dumps(diagnostico, ensure_ascii=False, indent=2),
+        }]}
     except RateLimitError:
         return {"respuesta": "Groq alcanzó su límite temporal. Probá de nuevo más tarde.", "detalle": []}
     except APIError:

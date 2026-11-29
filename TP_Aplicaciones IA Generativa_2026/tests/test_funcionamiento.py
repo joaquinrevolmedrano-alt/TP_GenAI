@@ -5,6 +5,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 BASE = Path(__file__).resolve().parents[1]
@@ -37,6 +38,19 @@ class FlujoTest(unittest.TestCase):
         construir.assert_called_once_with(
             model="openai/gpt-oss-120b", temperature=0, reasoning_effort="high",
             max_tokens=2048, timeout=45, max_retries=2)
+
+    def test_diagnostico_del_proveedor_identifica_error_sin_exponer_mensaje(self):
+        error = SimpleNamespace(
+            body={"error": {"type": "invalid_request_error", "code": "failed_generation",
+                            "param": "response_format", "message": "contenido sensible"}},
+            status_code=400, code=None)
+        diagnostico = agentes._diagnostico_proveedor("Redactor", error)
+        self.assertEqual(diagnostico, {
+            "etapa": "Redactor", "tipo": "SimpleNamespace", "status_http": 400,
+            "code": "failed_generation", "type": "invalid_request_error",
+            "param": "response_format",
+        })
+        self.assertNotIn("contenido sensible", str(diagnostico))
 
     def test_esquema_estricto_del_clasificador_exige_todos_los_campos(self):
         from langchain_groq import ChatGroq
