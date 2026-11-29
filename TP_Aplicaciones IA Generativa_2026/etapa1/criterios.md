@@ -353,3 +353,8 @@ Se hizo el reintento instrumentado del email oficial con historial temporal. Gro
 ## 29/11/2026 · Email con 120B/medium y más presupuesto de salida · E1-04
 
 Se amplió el máximo de salida de Pieza/MensajeWhatsApp de 2048 a 4096 y se bajó el esfuerzo de razonamiento de `high` a `medium`, manteniendo `openai/gpt-oss-120b`. Las 44 pruebas unitarias y el script funcional sin API pasaron antes de la corrida. El email oficial corrió 88,5 s sobre copia temporal del CSV: clasificación, estrategia y redacción avanzaron; el Revisor fue rechazado con `RateLimitError`, HTTP 429, `rate_limit_exceeded`, tipo `tokens`. El fallo JSON 400 del Redactor no se repitió, pero no se puede atribuir la mejora al tope ampliado o al esfuerzo menor por separado. El Revisor no produjo respuesta y no hay texto final que evaluar. CSV original intacto; copia temporal sin cambios y ocho filas. Reporte local: `.cache/evaluacion-email-120b-medium-20261129-192505.json`. No se hicieron más llamadas por el límite de tokens. E1-04 sigue abierta.
+
+
+## 29/11/2026 · Reintento de email 120B/medium · E1-04
+
+A pedido de Mati D se repitió la consulta oficial con `openai/gpt-oss-120b`, esfuerzo `medium` y presupuesto de salida del Redactor en 4096. Tras 56,58 s, Groq devolvió `RateLimitError`, HTTP 429, `rate_limit_exceeded`, tipo `tokens`, en la fase Redactor. No se obtuvo borrador; no hay contenido editorial que evaluar. No se reintentó. El CSV original mantuvo su SHA-256 y la copia temporal no cambió; conserva ocho filas. Reporte local: `.cache/evaluacion-email-120b-medium-reintento-20261129-193042.json`. E1-04 permanece abierta hasta contar con una respuesta completa.
