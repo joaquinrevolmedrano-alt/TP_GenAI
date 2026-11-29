@@ -1,0 +1,85 @@
+{
+  "elegido": "logistica",
+  "variables_numericas": [
+    "antiguedad_anios",
+    "sueldo_vs_mercado_pct",
+    "meses_sin_aumento",
+    "horas_extra_mes",
+    "distancia_km",
+    "ultima_evaluacion",
+    "capacitaciones_ultimo_anio",
+    "satisfaccion_clima"
+  ],
+  "variables_categoricas": [
+    "area",
+    "centro",
+    "nivel",
+    "modalidad"
+  ],
+  "sin_sueldo_bruto": {
+    "logistica": {
+      "cv": {
+        "roc_auc": 0.7771529803024012,
+        "pr_auc": 0.6092377723684208,
+        "log_loss": 0.4915228990593471,
+        "brier": 0.16115253227568996
+      },
+      "cv_desvio_roc_auc": 0.03534195304265702,
+      "prueba": {
+        "roc_auc": 0.8141901267305973,
+        "pr_auc": 0.6646232075123801,
+        "log_loss": 0.45257125364394,
+        "brier": 0.1492122277247027
+      }
+    },
+    "lightgbm": {
+      "cv": {
+        "roc_auc": 0.7459020737084151,
+        "pr_auc": 0.5448983582087931,
+        "log_loss": 0.5231599273987603,
+        "brier": 0.17350259385466682
+      },
+      "cv_desvio_roc_auc": 0.02691139959011445,
+      "prueba": {
+        "roc_auc": 0.8010237118806081,
+        "pr_auc": 0.6408493084726095,
+        "log_loss": 0.4692609781712042,
+        "brier": 0.1533275199637353
+      }
+    }
+  },
+  "con_sueldo_bruto": {
+    "logistica": {
+      "cv": {
+        "roc_auc": 0.7765951716785209,
+        "pr_auc": 0.6087042490116344,
+        "log_loss": 0.4919537875125033,
+        "brier": 0.16125614986719697
+      },
+      "cv_desvio_roc_auc": 0.03572614108267341,
+      "prueba": {
+        "roc_auc": 0.8144059695969905,
+        "pr_auc": 0.6641488633818169,
+        "log_loss": 0.4525556535331471,
+        "brier": 0.14920475542908554
+      }
+    },
+    "lightgbm": {
+      "cv": {
+        "roc_auc": 0.7498974980254646,
+        "pr_auc": 0.5457349110903398,
+        "log_loss": 0.5190561437972766,
+        "brier": 0.17178638785429756
+      },
+      "cv_desvio_roc_auc": 0.030379262065397348,
+      "prueba": {
+        "roc_auc": 0.7965835157719467,
+        "pr_auc": 0.6411720245873436,
+        "log_loss": 0.4736268829250807,
+        "brier": 0.15499129204726325
+      }
+    }
+  },
+  "filas": 2000,
+  "tasa_renuncia": 0.283
+}
