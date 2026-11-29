@@ -13,6 +13,21 @@ BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE / "etapa1"))
 
 
+def verificar_etapa2(live):
+    """Etapa 2 en su propio proceso: comparte nombres de módulo con Etapa 1 (agentes, tools)."""
+    comando = [sys.executable, str(BASE / "scripts" / "verificar_etapa2.py")] + (["--live"] if live else [])
+    resultado = subprocess.run(comando, cwd=BASE / "etapa2", capture_output=True, text=True,
+                               encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                               timeout=900)
+    for linea in resultado.stdout.splitlines():
+        if linea.startswith("OK:"):
+            print(f"{linea} [Etapa 2]", flush=True)
+    if resultado.returncode:
+        # Solo el motivo controlado de la última línea: no se vuelcan trazas con configuración.
+        motivo = (resultado.stderr.strip().splitlines() or ["sin detalle"])[-1]
+        raise RuntimeError(f"La verificación de Etapa 2 falló. {motivo}")
+
+
 def verificar(live=False):
     for nombre in ("streamlit", "groq", "langchain", "langchain_groq", "langgraph",
                    "langchain_community", "sqlalchemy", "langchain_mcp_adapters",
@@ -25,6 +40,7 @@ def verificar(live=False):
     for carpeta, archivo, titulo in (
         (BASE / "ejemplos", "main_ejemplo.py", "Ejemplo básico"),
         (BASE / "etapa1", "main.py", "Etapa 1 · Marketing"),
+        (BASE / "etapa2", "main.py", "Hornero"),
     ):
         codigo = (
             "import sys; from streamlit.testing.v1 import AppTest; "
@@ -41,6 +57,8 @@ def verificar(live=False):
             # No volcar trazas que puedan contener argumentos con credenciales.
             raise RuntimeError(f"La interfaz de {carpeta.name} falló; revisar con AppTest local")
         print(f"OK: arranque de {carpeta.relative_to(BASE)}/{archivo}", flush=True)
+
+    verificar_etapa2(live)
 
     import agentes
     import tools
@@ -75,6 +93,7 @@ def verificar(live=False):
             if live:
                 from dotenv import load_dotenv
                 load_dotenv(BASE / ".env")
+                load_dotenv(BASE.parent / ".env")  # el .env también puede estar en la raíz del repositorio
                 assert os.getenv("GROQ_API_KEY"), "Falta GROQ_API_KEY"
                 inicio = time.perf_counter()
                 salida = agentes.responder(
