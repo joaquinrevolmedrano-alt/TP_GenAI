@@ -23,7 +23,28 @@ class FlujoTest(unittest.TestCase):
                 patch.object(llm.client, "create", side_effect=RuntimeError("sin red")) as enviar:
             with self.assertRaisesRegex(RuntimeError, "sin red"):
                 agentes.crear_estratega().invoke({"messages": [{"role": "user", "content": "Prueba"}]})
-        construir.assert_called_once_with(esfuerzo="low", max_salida=2048)
+        construir.assert_called_once_with(esfuerzo="high", max_salida=2048)
+        formato = enviar.call_args.kwargs["response_format"]["json_schema"]
+        self.assertTrue(formato["strict"])
+        for objeto in [formato["schema"], *formato["schema"].get("$defs", {}).values()]:
+            self.assertEqual(set(objeto["properties"]), set(objeto["required"]))
+            self.assertFalse(objeto["additionalProperties"])
+
+    def test_configuracion_default_usa_gpt_oss_120b_y_razonamiento_alto(self):
+        with patch.dict("os.environ", {"HORNERO_MODELO": "openai/gpt-oss-120b"}), \
+                patch.object(agentes, "ChatGroq") as construir:
+            agentes._llm(max_salida=2048)
+        construir.assert_called_once_with(
+            model="openai/gpt-oss-120b", temperature=0, reasoning_effort="high",
+            max_tokens=2048, timeout=45, max_retries=2)
+
+    def test_esquema_estricto_del_clasificador_exige_todos_los_campos(self):
+        from langchain_groq import ChatGroq
+        llm = ChatGroq(api_key="prueba-local", model="openai/gpt-oss-20b", max_tokens=1024)
+        with patch.object(agentes, "_llm", return_value=llm), \
+                patch.object(llm.client, "create", side_effect=RuntimeError("sin red")) as enviar:
+            with self.assertRaisesRegex(RuntimeError, "sin red"):
+                agentes._consultar(agentes.Pedido, "Clasificá el pedido.", "Email")
         formato = enviar.call_args.kwargs["response_format"]["json_schema"]
         self.assertTrue(formato["strict"])
         for objeto in [formato["schema"], *formato["schema"].get("$defs", {}).values()]:
@@ -38,7 +59,7 @@ class FlujoTest(unittest.TestCase):
             veredicto="corregir", observacion="Reemplazar el código por un marcador.")
         estado = {
             "pedido": agentes.Pedido(vigencia=None, canal="Email", segmento=None, promocion="ninguna",
-                                     guardar=False, es_marketing=True),
+                                     guardar=False, es_marketing=True, beneficio_explicito=None),
             "brief": {"pedido": "Recuperar clientes", "reglas_aplicables": {},
                       "estrategia": {}, "historial": []},
             "pieza": agentes.Pieza(titulo="Queremos mejorar", texto="CODIGO_INVENTADO"),
@@ -74,7 +95,7 @@ class FlujoTest(unittest.TestCase):
             llamadas.append(esquema)
             if esquema is agentes.Pedido:
                 return agentes.Pedido(vigencia=None, canal="Instagram", segmento="Premium",
-                                      promocion="ninguna", guardar=guardar, es_marketing=True)
+                                      promocion="ninguna", guardar=guardar, es_marketing=True, beneficio_explicito=None)
             if esquema is agentes.Pieza:
                 return agentes.Pieza(titulo="Pieza de prueba",
                                      texto="Conocé la colección. #HorneroEnCasa #Exterior #Colección")
@@ -101,7 +122,7 @@ class FlujoTest(unittest.TestCase):
     def test_aprobacion_incoherente_no_guarda_y_conserva_borrador(self):
         estado = {
             "pedido": agentes.Pedido(vigencia=None, canal="Email", segmento=None, promocion="ninguna",
-                                     guardar=True, es_marketing=True),
+                                     guardar=True, es_marketing=True, beneficio_explicito=None),
             "brief": {"pedido": "Recuperar clientes", "reglas_aplicables": {}, "historial": []},
             "pieza": agentes.Pieza(titulo="Queremos mejorar", texto="Hola, {nombre}. CODIGO_FALSO"),
         }
@@ -124,7 +145,7 @@ class FlujoTest(unittest.TestCase):
     def test_contacto_requerido_ausente_no_se_guarda_aunque_revisor_apruebe(self):
         estado = {
             "pedido": agentes.Pedido(vigencia=None, canal="Email", segmento=None,
-                                     promocion="ninguna", guardar=True, es_marketing=True),
+                                     promocion="ninguna", guardar=True, es_marketing=True, beneficio_explicito=None),
             "brief": {"pedido": "Recuperación", "reglas_aplicables": {}, "historial": [],
                       "requiere_contacto_directo": True},
             "pieza": agentes.Pieza(titulo="Queremos mejorar", texto="Hola, {nombre}. [Botón: Ver cupón]"),
@@ -166,7 +187,7 @@ class FlujoTest(unittest.TestCase):
 
     def test_whatsapp_sin_enlace_pasa_por_agentes_y_muestra_borrador(self):
         pedido = agentes.Pedido(vigencia=None, canal="WhatsApp", segmento="Nuevos", promocion="descuento",
-                                guardar=True, es_marketing=True)
+                                guardar=True, es_marketing=True, beneficio_explicito=None)
         pieza = agentes.Pieza(titulo="", texto="Hola, tenés 15% en Cocina.")
         def consultar(esquema, instrucciones, entrada):
             if esquema is agentes.Pedido:
@@ -188,7 +209,7 @@ class FlujoTest(unittest.TestCase):
     def test_revision_reune_formato_y_ortografia_desde_primera_pasada(self):
         estado = {
             "pregunta": "Post de Instagram", "pedido": agentes.Pedido(vigencia=None,
-                canal="Instagram", segmento="Premium", promocion="ninguna", guardar=False, es_marketing=True),
+                canal="Instagram", segmento="Premium", promocion="ninguna", guardar=False, es_marketing=True, beneficio_explicito=None),
             "brief": {"pedido": "Post de Instagram", "reglas_aplicables": {}, "historial": []},
             "pieza": agentes.Pieza(titulo="Colección", texto="Elegi " + "x" * 2200 + " 🌿✨🏡🌞"),
         }
@@ -202,7 +223,7 @@ class FlujoTest(unittest.TestCase):
     def test_datos_faltantes_conservan_otros_hallazgos(self):
         estado = {
             "pregunta": "Post de Instagram", "pedido": agentes.Pedido(vigencia=None,
-                canal="Instagram", segmento="Premium", promocion="ninguna", guardar=True, es_marketing=True),
+                canal="Instagram", segmento="Premium", promocion="ninguna", guardar=True, es_marketing=True, beneficio_explicito=None),
             "brief": {"pedido": "Post de Instagram", "reglas_aplicables": {}, "historial": []},
             "pieza": agentes.Pieza(titulo="Colección", texto="Elegi la colección."),
         }
@@ -217,7 +238,7 @@ class FlujoTest(unittest.TestCase):
     def test_python_no_prohibe_el_cta_literal_de_la_guia_para_push(self):
         estado = {
             "pregunta": "Push sobre aires", "pedido": agentes.Pedido(vigencia=None,
-                canal="Push", segmento="Recurrentes", promocion="ninguna", guardar=False, es_marketing=True),
+                canal="Push", segmento="Recurrentes", promocion="ninguna", guardar=False, es_marketing=True, beneficio_explicito=None),
             "brief": {"pedido": "Push sobre aires", "reglas_aplicables": {}, "historial": []},
             "pieza": agentes.Pieza(titulo="Aires acondicionados", texto="Abre la app"),
         }
@@ -229,7 +250,7 @@ class FlujoTest(unittest.TestCase):
     def test_marcador_de_enlace_aprobado_se_guarda(self):
         estado = {
             "pregunta": "WhatsApp", "pedido": agentes.Pedido(vigencia=None,
-                canal="WhatsApp", segmento="Nuevos", promocion="ninguna", guardar=True, es_marketing=True),
+                canal="WhatsApp", segmento="Nuevos", promocion="ninguna", guardar=True, es_marketing=True, beneficio_explicito=None),
             "brief": {"pedido": "WhatsApp", "reglas_aplicables": {}, "historial": []},
             "pieza": agentes.Pieza(titulo="", texto="Consultá [PENDIENTE: enlace a bases]"),
         }
@@ -245,7 +266,7 @@ class FlujoTest(unittest.TestCase):
     def test_beneficio_a_definir_aprobado_se_guarda(self):
         estado = {
             "pedido": agentes.Pedido(vigencia=None, canal="Email", segmento=None, promocion="ninguna",
-                                     guardar=True, es_marketing=True),
+                                     guardar=True, es_marketing=True, beneficio_explicito=None),
             "brief": {"pedido": "Recuperar clientes", "reglas_aplicables": {}, "historial": []},
             "pieza": agentes.Pieza(titulo="Queremos mejorar", texto="Hola, {nombre}. [beneficio a definir]"),
         }
@@ -280,7 +301,7 @@ class FlujoTest(unittest.TestCase):
             referencia="Recuperación", evidencia="Cupón del 10%", datos_pendientes=["vigencia"]).model_dump()
         estado = {
             "pedido": agentes.Pedido(vigencia=None, canal="Email", segmento=None, promocion="ninguna",
-                                     guardar=False, es_marketing=True),
+                                     guardar=False, es_marketing=True, beneficio_explicito=None),
             "correcciones": 0,
             "brief": {"pedido": "Recuperar clientes", "reglas_aplicables": {},
                       "estrategia": {"antecedentes_a_evitar": ["Cupón anterior"]},
@@ -364,7 +385,7 @@ class FlujoTest(unittest.TestCase):
     def test_whatsapp_con_promocion_seleccionada_usa_enlace_a_bases(self):
         estado = {
             "pedido": agentes.Pedido(vigencia=None, canal="WhatsApp", segmento=None, promocion="ninguna",
-                                     guardar=False, es_marketing=True), "correcciones": 0,
+                                     guardar=False, es_marketing=True, beneficio_explicito=None), "correcciones": 0,
             "brief": {"pedido": "Recuperar clientes", "reglas_aplicables": {}, "estrategia": {},
                       "beneficio_elegido": {"promociones": ["descuento"]}}}
         with patch.object(agentes, "_consultar", return_value=agentes.MensajeWhatsApp(cuerpo="Tenés 10%.")):
@@ -395,7 +416,7 @@ class FlujoTest(unittest.TestCase):
 
     def test_redactor_sustituye_enlace_inventado_sin_exigir_verificacion_del_sitio(self):
         pedido = agentes.Pedido(vigencia=None, canal="WhatsApp", segmento="Nuevos", promocion="descuento",
-                                guardar=True, es_marketing=True)
+                                guardar=True, es_marketing=True, beneficio_explicito=None)
         for enlace, dado in (("bit.ly/inventado", False), ("https://example.com/bases", True)):
             with self.subTest(enlace=enlace):
                 estado = {"pedido": pedido, "correcciones": 0,
@@ -413,7 +434,7 @@ class FlujoTest(unittest.TestCase):
 
     def test_whatsapp_conserva_el_texto_para_que_el_revisor_pueda_evaluarlo(self):
         estado = {"pedido": agentes.Pedido(vigencia=None, canal="WhatsApp", segmento="Nuevos", promocion="descuento",
-                    guardar=False, es_marketing=True), "correcciones": 0,
+                    guardar=False, es_marketing=True, beneficio_explicito=None), "correcciones": 0,
                   "brief": {"pedido": "15% en Cocina", "reglas_aplicables": {}, "estrategia": {}}}
         cuerpo = "Hola, tenés 15% en Cocina. Usá el código COCINA15. Aprovechá el link: bit.ly/falso y consultá bases y condiciones:"
         with patch.object(agentes, "_consultar", return_value=agentes.MensajeWhatsApp(cuerpo=cuerpo)):

@@ -324,3 +324,10 @@ Se retiró el filtro textual que descartaba errores del revisor mediante una bú
 
 
 Ajuste complementario de esta misma revisión: las proyecciones se separaron por rol para no duplicar el texto completo del pedido y la guía en `fuentes`. El redactor recibe pedido y guía legibles; el revisor recibe el catálogo de autorizaciones y datos del pedido. Si el beneficio requerido queda pendiente, los legales aplicables viajan como `[PENDIENTE: legales aplicables al beneficio a definir]`; en WhatsApp, el enlace se presenta como Bases y condiciones aunque su URL siga pendiente. Las 40 pruebas y el script funcional se volvieron a ejecutar tras este ajuste y pasaron.
+
+
+## 29/11/2026 · Contrato estricto y cambio de modelo · E1-04
+
+La consulta exacta al email recibió primero HTTP 400. Una captura local, sin red, mostró que el esquema estricto de Groq no marcaba `beneficio_explicito` como requerido. Se cambió el campo a obligatorio nullable y se agregó una regresión que valida los campos `required` del clasificador. Con ese ajuste, una ejecución real exacta del email fue rechazada por Groq con HTTP 429 en 12,68 s, antes de producir pasos del grafo. El origen exacto del límite no se pudo confirmar; no se reintentó. No hay resultado editorial. El CSV original mantuvo su SHA-256 y la copia temporal conservó las ocho filas. Reporte: `.cache/evaluacion-email-contexto-ajuste-20261129-190218.json` (local, no versionado).
+
+Por decisión de Mati D se elevó Marketing de `openai/gpt-oss-20b` con esfuerzo `low` a `openai/gpt-oss-120b` con esfuerzo `high`. Se actualizaron el valor local de `HORNERO_MODELO` sin mostrar otras variables del `.env`, el `.env.example`, el valor por defecto del código y README. La opción 120B y el esfuerzo alto están documentados por Groq: [modelos](https://console.groq.com/docs/models), [razonamiento](https://console.groq.com/docs/reasoning). Los ejemplos originales no cambian. Verificación local posterior: 42 tests OK y script de funcionamiento sin API OK. No se hizo llamada con 120B tras recibir el 429; la calidad de la nueva configuración todavía no está evaluada.
