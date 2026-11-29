@@ -75,6 +75,14 @@ def consultar_guia_marca(
 HISTORIAL = Path(__file__).resolve().parent.parent / "datos/etapa1/contenidos_aprobados.csv"
 
 
+def seleccionar_legales(plantillas: list[str], promociones: list[str]) -> list[str]:
+    """Selecciona texto recuperado de la guía; no genera ni completa condiciones."""
+    etiquetas = {"descuento": "Descuentos", "cuotas": "Cuotas", "envío sin cargo": "Envío sin cargo"}
+    prefijos = tuple(f"Promociones y legales obligatorios — {etiquetas[p]}:"
+                     for p in promociones if p in etiquetas)
+    return [texto for texto in plantillas if texto.startswith(prefijos)]
+
+
 @tool
 def consultar_historial(
     segmento: Literal["Nuevos", "Recurrentes", "Premium", "Todos"] | None = None,
@@ -83,7 +91,7 @@ def consultar_historial(
     """Consultá las tres últimas piezas aprobadas antes de elegir un enfoque.
     Indicá el segmento del pedido y el canal si querés limitar la búsqueda a ese canal.
     Un segmento concreto incluye comunicaciones dirigidas a Todos. Omití un filtro
-    para buscar sin esa restricción. Devuelve fecha, canal, segmento, título y extracto.
+    para buscar sin esa restricción. Devuelve fecha, canal, segmento, título y texto completo.
     """
     with HISTORIAL.open(encoding="utf-8-sig", newline="") as archivo:
         piezas = [fila for fila in csv.DictReader(archivo)
@@ -91,7 +99,7 @@ def consultar_historial(
                   and (not canal or fila["canal"] == canal)]
     piezas.sort(key=lambda pieza: pieza["fecha"], reverse=True)
     return [{**{k: fila[k] for k in ("fecha", "canal", "segmento", "titulo")},
-             "extracto": fila["texto"][:320]} for fila in piezas[:3]]
+             "texto": fila["texto"]} for fila in piezas[:3]]
 
 
 @tool
