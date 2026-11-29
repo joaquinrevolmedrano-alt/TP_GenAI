@@ -147,7 +147,7 @@ class FlujoTest(unittest.TestCase):
             revision = agentes._revisor(estado)["revision"]
         self.assertEqual(revision.veredicto, "aprobar")
 
-    def test_marcadores_no_se_guardan_como_piezas_aprobadas(self):
+    def test_marcador_de_enlace_aprobado_se_guarda(self):
         estado = {
             "pregunta": "WhatsApp", "pedido": agentes.Pedido(
                 canal="WhatsApp", segmento="Nuevos", promocion="ninguna", guardar=True, es_marketing=True),
@@ -158,9 +158,26 @@ class FlujoTest(unittest.TestCase):
                 veredicto="aprobar", observacion="Cumple.")):
             estado.update(agentes._revisor(estado))
         resultado = agentes._terminar(estado)
-        self.assertEqual(estado["revision"].veredicto, "pedir_datos")
+        self.assertEqual(estado["revision"].veredicto, "aprobar")
         self.assertIn(estado["pieza"].texto, resultado["respuesta"])
-        self.assertEqual(self.original, self.historial.read_bytes())
+        with self.historial.open(encoding="utf-8-sig", newline="") as archivo:
+            self.assertEqual(list(csv.DictReader(archivo))[-1]["texto"], estado["pieza"].texto)
+
+    def test_beneficio_a_definir_aprobado_se_guarda(self):
+        estado = {
+            "pedido": agentes.Pedido(canal="Email", segmento=None, promocion="ninguna",
+                                     guardar=True, es_marketing=True),
+            "brief": {"pedido": "Recuperar clientes", "reglas_aplicables": {}, "historial": []},
+            "pieza": agentes.Pieza(titulo="Queremos mejorar", texto="Hola, {nombre}. [beneficio a definir]"),
+        }
+        with patch.object(agentes, "_consultar", return_value=agentes.Revision(
+                veredicto="aprobar", observacion="Cumple.")):
+            estado.update(agentes._revisor(estado))
+        resultado = agentes._terminar(estado)
+        self.assertEqual(estado["revision"].veredicto, "aprobar")
+        self.assertIn("[beneficio a definir]", resultado["respuesta"])
+        with self.historial.open(encoding="utf-8-sig", newline="") as archivo:
+            self.assertEqual(list(csv.DictReader(archivo))[-1]["texto"], estado["pieza"].texto)
 
     def test_sin_historial_no_se_inventan_antecedentes(self):
         estrategia = agentes.BriefEstrategico(objetivo="Anunciar", enfoque="Colección",
@@ -173,6 +190,23 @@ class FlujoTest(unittest.TestCase):
             crear.return_value.invoke.return_value = {"structured_response": estrategia}
             brief = agentes.preparar_brief("Post Premium", canal="Instagram", segmento="Premium")
         self.assertEqual(brief["estrategia"]["antecedentes_a_evitar"], [])
+
+    def test_redactor_recibe_antecedentes_para_elegir_beneficio(self):
+        antecedente = {"titulo": "Recuperación", "extracto": "Cupón del 10%"}
+        estado = {
+            "pedido": agentes.Pedido(canal="Email", segmento=None, promocion="ninguna",
+                                     guardar=False, es_marketing=True),
+            "correcciones": 0,
+            "brief": {"pedido": "Recuperar clientes", "reglas_aplicables": {},
+                      "estrategia": {}, "historial": [antecedente],
+                      "legales_revision": ["Descuentos: vigencia y no acumulable"]},
+        }
+        with patch.object(agentes, "_consultar", return_value=agentes.Pieza(
+                titulo="Estamos para ayudarte", texto="Hola, {nombre}")) as consulta:
+            agentes._redactor(estado)
+        self.assertEqual(consulta.call_args.args[2]["historial"], [antecedente])
+        self.assertEqual(consulta.call_args.args[2]["plantillas_legales_condicionales"],
+                         estado["brief"]["legales_revision"])
 
     def test_rag_no_mezcla_promociones_ni_canales_ajenos_al_pedido(self):
         chunks = [

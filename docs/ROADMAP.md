@@ -1,6 +1,6 @@
 # Hoja de ruta del TP Hornero
 
-Fuente única del estado actual. Última revisión: 27/11/2026. Mati D asume las tareas de Marketing y los avances generales realizados hasta ahora; las tareas futuras quedan sin asignar. `Implementado` no significa validado editorialmente.
+Fuente única del estado actual. Última revisión: 29/11/2026. Mati D asume las tareas de Marketing y los avances generales realizados hasta ahora; las tareas futuras quedan sin asignar. `Implementado` no significa validado editorialmente.
 
 | ID | Tarea / criterio de cierre | Estado | Responsable | Evidencia o dependencia |
 | --- | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ Fuente única del estado actual. Última revisión: 27/11/2026. Mati D asume las
 | E1-01 | Tres roles con StateGraph y una ronda de corrección | Implementado | Mati D | `etapa1/agentes.py`; falta evaluación editorial final |
 | E1-02 | RAG persistente y herramientas de historial | Implementado | Mati D | `etapa1/rag_guia.py`, `tools.py` |
 | E1-03 | Pruebas técnicas reproducibles, UI y Groq | Hecho | Mati D | Seis tests OK; RAG real, AppTest en ambas entradas, Groq real y HTTP 200; ver bitácora |
-| E1-04 | Evaluar cuatro consultas oficiales contra guía y pedido | En curso | Mati D | Última tanda interrumpida por límite diario de Groq; falta verificar la versión actual y evaluar las cuatro piezas contra guía y pedido |
+| E1-04 | Evaluar cuatro consultas oficiales contra guía y pedido | En curso | Mati D | Se permite usar un beneficio de referencia del historial y marcar condiciones faltantes; pendiente validar el comportamiento real. Ver bitácora |
 | E1-05 | Guardar y revisar piezas de entrega | Pendiente | Mati D | CSV conserva las ocho filas originales |
 | E1-06 | Validar largos, hashtags y máximos de emojis con Python | Hecho | Mati D | `etapa1/validaciones.py`; límites y Unicode verificados; 16 tests totales OK |
 | E1-07 | Consolidar los ajustes del revisor antes de corregir | Hecho | Mati D | Revisión simple y conjunta contra guía/pedido; controles de formato en Python; las categorías obligatorias se retiraron en E1-09 |
@@ -26,7 +26,7 @@ Fuente única del estado actual. Última revisión: 27/11/2026. Mati D asume las
 | E2-06 | MCP clima y agregación para pronóstico de ventas | Pendiente | Sin asignar | CSV alternativo solo con explicación del intento MCP |
 | E2-07 | App única, mínimo privilegio, rechazo fuera de alcance y tiempos | Pendiente | Sin asignar | Depende de especialistas y orquestador |
 | E2-08 | Ocho consultas oficiales y dos propias con tiempos | Pendiente | Sin asignar | Medición real de punta a punta |
-| D-01 | Informe PDF de ambas etapas con diagramas y evidencia | Pendiente | Sin asignar | Máximo 10 páginas sin carátula; anexo opcional hasta 5 |
+| D-01 | Informe PDF de ambas etapas con diagramas y evidencia | Pendiente | Sin asignar | Máximo 10 páginas sin carátula; anexo opcional hasta 5. Incluir decisión sobre beneficio no definido: bitácora E1-04 |
 | D-02 | Empaquetar ambas apps, CSV e informe; excluir secretos/venv | Pendiente | Sin asignar | Probar ambas apps desde sus carpetas |
 | D-03 | Confirmar fecha de entrega en campus | Pendiente | Sin asignar | PDF contradice 29/11 con tabla hasta 6/12 sin descuento |
 | X-01 | A2A | Opcional | Sin asignar | Solo después de cerrar requisitos mínimos |
