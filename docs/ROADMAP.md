@@ -29,7 +29,7 @@ Fuente única del estado actual. Última revisión: 29/11/2026. Mati D asume las
 | E2-09 | Especialista RRHH que agrupa políticas, SQL empleados y attrition | Implementado | Sin asignar | `etapa2/rrhh.py`: supervisor con tres tools, integrado al orquestador; casos reales incluidos mixto y rechazos (3.4) |
 | D-01 | Informe PDF de ambas etapas con diagramas y evidencia | Pendiente | Sin asignar | Máximo 10 páginas sin carátula; anexo opcional hasta 5. Incluir decisión sobre beneficio no definido: bitácora E1-04 |
 | D-02 | Empaquetar ambas apps, CSV e informe; excluir secretos/venv | Pendiente | Sin asignar | Probar ambas apps desde sus carpetas |
-| D-03 | Confirmar fecha de entrega en campus | Pendiente | Sin asignar | PDF contradice 29/11 con tabla hasta 6/12 sin descuento |
+| D-03 | Confirmar fecha de entrega en campus | Hecho | Sin asignar | Confirmado por el equipo (3/12): la entrega es el 6/12; la fecha del 29/11 del PDF no rige |
 | X-01 | A2A | Opcional | Sin asignar | Solo después de cerrar requisitos mínimos |
 
 ## Orden sugerido

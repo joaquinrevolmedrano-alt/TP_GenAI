@@ -28,10 +28,14 @@ Para reproducir las versiones del entorno verificado, usar `requirements-lock.tx
 
 Marketing usa `openai/gpt-oss-120b` en Groq con `reasoning_effort="medium"` y respuestas JSON nativas para los datos que pasan entre agentes. El modelo se puede cambiar con `HORNERO_MODELO` en `.env` y reiniciando la aplicación; el modo actual requiere soporte de JSON Schema nativo. Groq documenta GPT-OSS 120B y los niveles de razonamiento `low`, `medium` y `high` para ese modelo ([modelos](https://console.groq.com/docs/models), [razonamiento](https://console.groq.com/docs/reasoning)). La configuración es igual en Windows y macOS. Los ejemplos originales conservan su modelo de referencia.
 
-Solo si todavía no existe `.env`, copiar la plantilla y completar la clave localmente:
+El `.env` vive **en la carpeta del TP** (`TP_Aplicaciones IA Generativa_2026/.env`, junto a `.env.example`) y lo leen las tres aplicaciones: ejemplo, Etapa 1 y Etapa 2. Solo si todavía no existe, copiar la plantilla y completar la clave de Groq localmente (`GROQ_API_KEY`; `HORNERO_MODELO` es opcional y solo afecta a Marketing):
 
 ```powershell
-Copy-Item .env.example .env
+Copy-Item .env.example .env   # Windows (PowerShell)
+```
+
+```bash
+cp .env.example .env          # macOS / Linux
 ```
 
 No compartir `.env` ni el entorno virtual. `.gitignore` mantiene ambos fuera de los archivos nuevos de Git.

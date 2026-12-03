@@ -93,7 +93,6 @@ def verificar(live=False):
             if live:
                 from dotenv import load_dotenv
                 load_dotenv(BASE / ".env")
-                load_dotenv(BASE.parent / ".env")  # el .env también puede estar en la raíz del repositorio
                 assert os.getenv("GROQ_API_KEY"), "Falta GROQ_API_KEY"
                 inicio = time.perf_counter()
                 salida = agentes.responder(

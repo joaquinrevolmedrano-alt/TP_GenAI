@@ -106,7 +106,6 @@ def verificar_clima(live):
 def verificar_orquestador_en_vivo():
     from dotenv import load_dotenv
 
-    load_dotenv(BASE.parent / ".env")
     load_dotenv(BASE / ".env")
     assert os.getenv("GROQ_API_KEY"), "Falta GROQ_API_KEY"
     import agentes

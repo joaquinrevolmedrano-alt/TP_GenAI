@@ -3,6 +3,7 @@ el error del proveedor, el agente SQL y el supervisor de un área."""
 
 import os
 from functools import lru_cache
+from pathlib import Path
 
 from dotenv import load_dotenv
 from groq import APIError, RateLimitError
@@ -13,6 +14,7 @@ from langchain_groq import ChatGroq
 
 from db import crear_engine
 
+ENV = Path(__file__).resolve().parents[1] / ".env"  # el mismo .env de la raíz del TP que usa Etapa 1
 MODELO_LLM = "openai/gpt-oss-20b"
 ERRORES_DEL_PROVEEDOR = (RateLimitError, APIError)
 
@@ -20,7 +22,7 @@ ERRORES_DEL_PROVEEDOR = (RateLimitError, APIError)
 def crear_llm(timeout: int = 30) -> ChatGroq:
     """Modelo de todos los agentes. Con reasoning_effort="low": con el valor por defecto,
     gpt-oss-20b a veces razona hasta agotar los tokens de salida y devuelve una respuesta vacía."""
-    load_dotenv()
+    load_dotenv(ENV)
     return ChatGroq(api_key=os.getenv("GROQ_API_KEY"), model=MODELO_LLM, temperature=0,
                     reasoning_effort="low", timeout=timeout, max_retries=2)
 
