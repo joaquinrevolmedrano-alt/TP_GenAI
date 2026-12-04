@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import httpx
-from groq import RateLimitError
+from groq import BadRequestError, RateLimitError
 
 BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE / "etapa2"))
@@ -86,6 +86,33 @@ class OrquestadorTest(unittest.TestCase):
             resultado = agentes.responder("pregunta")
         self.assertIn("alcanzó su límite", resultado["respuesta"])
         self.assertEqual(resultado["detalle"][0]["titulo"], "Orquestador › error del proveedor")
+
+    def test_router_usa_el_segundo_formato_si_groq_rechaza_el_primero(self):
+        class Fake:
+            def __init__(self, resultado):
+                self.resultado, self.llamadas = resultado, 0
+
+            def invoke(self, mensajes):
+                self.llamadas += 1
+                if isinstance(self.resultado, Exception):
+                    raise self.resultado
+                return self.resultado
+
+        rechazo = BadRequestError("tool_use_failed", response=httpx.Response(
+            400, request=httpx.Request("POST", "https://api.groq.com")), body=None)
+        ruta = agentes.Ruta(rrhh="tema de RRHH")
+        principal, respaldo = Fake(rechazo), Fake(ruta)
+        with patch.object(agentes, "_routers", return_value=(principal, respaldo)):
+            self.assertEqual(agentes._decidir_ruta("pregunta"), ruta)
+        self.assertEqual((principal.llamadas, respaldo.llamadas), (1, 1))
+        # un límite de uso (429) no se reintenta por otro camino: se informa
+        limite = RateLimitError("límite", response=httpx.Response(
+            429, request=httpx.Request("POST", "https://api.groq.com")), body=None)
+        principal, respaldo = Fake(limite), Fake(ruta)
+        with patch.object(agentes, "_routers", return_value=(principal, respaldo)), \
+                self.assertRaises(RateLimitError):
+            agentes._decidir_ruta("pregunta")
+        self.assertEqual(respaldo.llamadas, 0)
 
 
 class AdaptadorMarketingTest(unittest.TestCase):

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Hornero · Informe del TP de IA Generativa</title>
+<style>
+  @page { size: A4; margin: 17mm 17mm 17mm 17mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 11pt; line-height: 1.28; color: #1b1b1b; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 6pt; }
+  h2 { font-size: 13.5pt; margin: 12pt 0 4pt; border-bottom: 1.2pt solid #8a4b1f; padding-bottom: 2pt; color: #6b3714; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 8pt 0 2pt; color: #333; break-after: avoid; }
+  p { margin: 0 0 5pt; text-align: justify; }
+  ul { margin: 0 0 5pt 0; padding-left: 15pt; }
+  li { margin-bottom: 1.5pt; }
+  table { border-collapse: collapse; width: 100%; margin: 3pt 0 7pt; font-size: 11pt; break-inside: avoid; }
+  th, td { border: 0.6pt solid #999; padding: 1.5pt 4pt; vertical-align: top; text-align: left; }
+  th { background: #f1e6dc; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 11pt; }
+  figure { margin: 4pt 0 6pt; break-inside: avoid; text-align: center; }
+  figcaption { font-size: 11pt; color: #444; margin-top: 1pt; }
+  svg { max-width: 100%; height: auto; }
+  .portada { height: 255mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .portada h1 { font-size: 26pt; }
+  .portada .sub { font-size: 14pt; color: #555; margin-bottom: 26pt; }
+  .portada table td { font-size: 12pt; padding: 7pt 8pt; }
+  .nota { background: #f6f2ee; border-left: 3pt solid #8a4b1f; padding: 3pt 7pt; margin: 4pt 0 6pt; }
+  .saltar { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <h1>Hornero: sistema multiagente</h1>
+  <div class="sub">Trabajo práctico · Aplicaciones de IA Generativa · Universidad Torcuato Di Tella · 2026</div>
+  <p><strong>Informe de las dos etapas</strong> (Etapa 1: Marketing · Etapa 2: orquestador con Marketing, Recursos Humanos y Supply chain)</p>
+  <p>Fecha de entrega: 6 de diciembre de 2026</p>
+  <table>
+    <tr><th>Integrante (nombre completo)</th><th>Legajo</th></tr>
+    <tr><td>[COMPLETAR: nombre y apellido 1]</td><td>[COMPLETAR]</td></tr>
+    <tr><td>[COMPLETAR: nombre y apellido 2]</td><td>[COMPLETAR]</td></tr>
+    <tr><td>[COMPLETAR: nombre y apellido 3]</td><td>[COMPLETAR]</td></tr>
+    <tr><td>[COMPLETAR: nombre y apellido 4]</td><td>[COMPLETAR]</td></tr>
+  </table>
+</section>
+
+<h2>1. Qué se entrega</h2>
+<p>Dos aplicaciones de Streamlit independientes que se ejecutan con <code>streamlit run main.py</code> desde su carpeta. <strong>Etapa 1</strong> es un flujo fijo de tres roles (estratega, redactor y revisor) que produce piezas de comunicación para Hornero, un e-commerce argentino de artículos para el hogar y electro. <strong>Etapa 2</strong> es un único asistente con un orquestador que delega en tres áreas: Marketing (la Etapa 1, reutilizada sin copiar código), Recursos Humanos y Supply chain. Todos los agentes usan modelos de Groq, como pide la consigna. Se entrega además <code>contenidos_aprobados.csv</code> con las piezas aprobadas.</p>
+<p>La configuración es una sola: <code>GROQ_API_KEY</code> en un archivo <code>.env</code> en la carpeta del trabajo. Las bases SQLite, el índice del manual de políticas y el de la guía de marca se generan solos desde los archivos de <code>datos/</code> la primera vez que se usan; los dos modelos entrenados de la Etapa 2 viajan ya guardados.</p>
+
+<h2>2. Etapa 1: Marketing</h2>
+<figure>
+<svg viewBox="0 0 700 292" width="700" font-family="Helvetica, Arial, sans-serif" font-size="16">
+  <defs><marker id="f1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
+  <g stroke="#555" fill="none" stroke-width="1.6" marker-end="url(#f1)">
+    <path d="M148,80 H180"/><path d="M328,80 H360"/><path d="M508,80 H540"/>
+    <path d="M615,56 V28 H435 V54" stroke="#8a4b1f"/>
+    <path d="M255,152 V106"/><path d="M615,152 V106"/><path d="M615,208 V240"/>
+  </g>
+  <g stroke="#8a4b1f" fill="#fbf3ec" stroke-width="1.6">
+    <rect x="2" y="56" width="146" height="50" rx="7"/><rect x="182" y="56" width="146" height="50" rx="7"/>
+    <rect x="362" y="56" width="146" height="50" rx="7"/><rect x="542" y="56" width="146" height="50" rx="7"/>
+  </g>
+  <g stroke="#555" fill="#eef3f0" stroke-width="1.5">
+    <rect x="22" y="152" width="380" height="56" rx="7"/><rect x="452" y="152" width="236" height="56" rx="7"/>
+  </g>
+  <rect x="402" y="242" width="286" height="46" rx="7" fill="#fff" stroke="#555" stroke-width="1.5"/>
+  <g text-anchor="middle" fill="#1b1b1b">
+    <text x="75" y="78">Clasificador</text><text x="75" y="97" font-size="15.6">tipo de pedido</text>
+    <text x="255" y="78">Estratega</text><text x="255" y="97" font-size="15.6">brief</text>
+    <text x="435" y="78">Redactor</text><text x="435" y="97" font-size="15.6">pieza</text>
+    <text x="615" y="78">Revisor</text><text x="615" y="97" font-size="15.6">veredicto</text>
+    <text x="525" y="18" font-size="15.6" fill="#6b3714">una ronda de corrección como máximo</text>
+    <text x="212" y="175" font-size="15.6">Guía de marca (26 fragmentos, FAISS)</text>
+    <text x="212" y="196" font-size="15.6">e historial editorial (CSV)</text>
+    <text x="570" y="175" font-size="15.6">Validaciones de</text><text x="570" y="196" font-size="15.6">formato (Python)</text>
+    <text x="545" y="262" font-size="15.6">Guardar en el CSV, solo si</text><text x="545" y="281" font-size="15.6">se aprobó y se pidió</text>
+  </g>
+</svg>
+<figcaption>Figura 1. Arquitectura de la Etapa 1. El usuario entra por <code>main.py</code> y recibe la respuesta con el detalle. Un StateGraph de LangGraph ejecuta los roles, que son agentes de <code>create_agent</code> con salida JSON nativa de Groq. El código consulta la guía y el historial antes del estratega.</figcaption>
+</figure>
+
+<table>
+<tr><th>Agente</th><th>Datos y tools</th><th>Por qué</th></tr>
+<tr><td>Clasificador</td><td>Ninguna; devuelve el pedido estructurado (canal, segmento, promoción, datos explícitos con su cita literal y si se pidió guardar)</td><td>Separa lo que el usuario dijo de lo que el sistema supone</td></tr>
+<tr><td>Estratega</td><td>Guía de marca (RAG) e historial editorial, que el código consulta con <code>consultar_guia_marca</code> y <code>consultar_historial</code> antes del modelo</td><td>Reúne reglas y antecedentes antes de escribir; el código recupera la evidencia de la guía antes de que el modelo decida</td></tr>
+<tr><td>Redactor</td><td>Brief, guía y legales aplicables; solo un resumen de lo ya publicado</td><td>Escribe la pieza y la corrige si el revisor lo pide</td></tr>
+<tr><td>Revisor</td><td>Catálogo de fuentes autorizadas y datos explícitos del pedido</td><td>Aprueba, pide una corrección o pide un dato; no reescribe: la autoría queda en el redactor</td></tr>
+</table>
+
+<h3>Decisiones y alternativas descartadas</h3>
+<ul>
+<li><strong>Control en código.</strong> Largos, hashtags y máximo de emojis se validan con Python y no con el modelo; el modelo no cuenta bien. El código también lleva la cuenta de correcciones (una ronda) y decide si se guarda: solo una pieza aprobada y pedida para guardar se escribe en el CSV.</li>
+<li><strong>Recuperación de la guía.</strong> La guía se parte en 26 fragmentos por sección y fila de tabla. Sobre las cuatro consultas oficiales, buscar con el pedido completo recuperó 6 de 11 bloques de referencia, las subconsultas hechas a mano 9 de 11 (pero perdieron el legal de descuentos) y la búsqueda híbrida 9 de 11 con ese legal. Se eligió la híbrida: se seleccionan por encabezado el canal, el segmento y la promoción y se completa hasta cinco fragmentos con FAISS. Además, <strong>el código consulta la guía y el historial antes del modelo</strong>: dejar que el agente decida si consulta fallaba (en una prueba omitió el historial).</li>
+<li><strong>Datos comerciales faltantes.</strong> Cuando la guía exige un beneficio y el pedido no lo define, la pieza sale completa con <code>[PENDIENTE: beneficio a definir]</code> y sus legales marcados; no se inventan porcentajes, códigos ni vigencias. En pruebas reales con el modelo chico el redactor inventó un cupón y un código; por eso el historial sirve para no repetir piezas y no para autorizar ofertas, y el revisor valida cada dato contra una cita del pedido o de la guía. Se descartó pedir al usuario el dato antes de redactar: el pedido de prueba no lo trae y bloquearía la entrega.</li>
+<li><strong>Modelo.</strong> Con <code>gpt-oss-20b</code> la tanda de las cuatro consultas oficiales no aprobó ninguna (tres quedaron en «corregir» por falsos rechazos y citas mal interpretadas; la cuarta chocó con el límite diario de tokens). Se pasó a <code>gpt-oss-120b</code> con razonamiento medio y un tope de salida de 4096 tokens (con <code>high</code> el redactor falló con <code>json_validate_failed</code>).</li>
+</ul>
+<p><strong>Resultado.</strong> Las cuatro consultas oficiales terminaron aprobadas por el revisor: Instagram Premium (100,9 s, tras una corrección), email de recuperación (46,7 s), WhatsApp para clientes nuevos con 15 % en Cocina (64,3 s) y push para recurrentes (80,0 s). El WhatsApp se guardó: el CSV pasó de 8 a 9 filas, con el enlace a las bases como marcador porque el pedido no dio una URL. Un revisor humano aprobó el push. Una consulta completa hizo seis llamadas al modelo en la tanda con el modelo chico; la diferencia de tiempos viene de las rondas de corrección y de las esperas por el límite de tokens de Groq.</p>
+
+<h2>3. Etapa 2: orquestador con tres áreas</h2>
+<figure>
+<svg viewBox="0 0 700 304" width="700" font-family="Helvetica, Arial, sans-serif" font-size="16">
+  <defs><marker id="f2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker></defs>
+  <g stroke="#555" fill="none" stroke-width="1.6">
+    <g marker-end="url(#f2)">
+      <path d="M180,62 H208"/><path d="M180,171 H208"/><path d="M180,261 H208"/>
+      <path d="M77,212 V236" stroke="#a33"/>
+    </g>
+    <path d="M152,160 H180"/><path d="M180,62 V261"/>
+    <path d="M380,62 H395"/><path d="M395,29 V97"/><path d="M395,29 H410"/><path d="M395,63 H410"/><path d="M395,97 H410"/>
+    <path d="M380,171 H395"/><path d="M395,155 V189"/><path d="M395,155 H410"/><path d="M395,189 H410"/>
+    <path d="M380,261 H395"/><path d="M395,245 V279"/><path d="M395,245 H410"/><path d="M395,279 H410"/>
+  </g>
+  <g stroke="#8a4b1f" fill="#fbf3ec" stroke-width="1.6">
+    <rect x="2" y="110" width="150" height="100" rx="7"/>
+    <rect x="210" y="8" width="170" height="108" rx="7"/>
+    <rect x="210" y="136" width="170" height="70" rx="7"/>
+    <rect x="210" y="226" width="170" height="70" rx="7"/>
+  </g>
+  <g stroke="#555" fill="#eef3f0" stroke-width="1.4">
+    <rect x="410" y="14" width="288" height="30" rx="5"/><rect x="410" y="48" width="288" height="30" rx="5"/><rect x="410" y="82" width="288" height="30" rx="5"/>
+    <rect x="410" y="140" width="288" height="30" rx="5"/><rect x="410" y="174" width="288" height="30" rx="5"/>
+    <rect x="410" y="230" width="288" height="30" rx="5"/><rect x="410" y="264" width="288" height="30" rx="5"/>
+  </g>
+  <rect x="2" y="238" width="168" height="58" rx="7" fill="#f6e3e0" stroke="#a33" stroke-width="1.5"/>
+  <g text-anchor="middle" fill="#1b1b1b">
+    <text x="77" y="152">Router</text><text x="77" y="171" font-size="15.6">1 llamada al modelo</text><text x="77" y="188" font-size="15.6">salida estructurada</text>
+    <text x="295" y="58">Marketing</text><text x="295" y="77" font-size="15.6">flujo de la Etapa 1</text>
+    <text x="295" y="166">Supervisor RRHH</text><text x="295" y="185" font-size="15.6">3 subagentes</text>
+    <text x="295" y="256">Supervisor Supply</text><text x="295" y="275" font-size="15.6">2 subagentes</text>
+    <text x="554" y="35" font-size="15.6">Guía de marca (RAG)</text><text x="554" y="69" font-size="15.6">Historial de piezas</text><text x="554" y="103" font-size="15.6">Validaciones y revisor</text>
+    <text x="554" y="161" font-size="15.6">Manual de políticas (RAG)</text><text x="554" y="195" font-size="15.6">SQL de empleados + attrition</text>
+    <text x="554" y="251" font-size="15.6">SQL de ventas (supply.db)</text><text x="554" y="285" font-size="15.6">Modelo de ventas + clima MCP</text>
+    <text x="86" y="262" font-size="15.6" fill="#7a1f1f">Ninguna área:</text><text x="86" y="282" font-size="15.6" fill="#7a1f1f">rechazo del código</text>
+  </g>
+</svg>
+<figcaption>Figura 2. Arquitectura de la Etapa 2. El usuario entra por <code>main.py</code> y <code>responder()</code> mide el tiempo total. Cada área tiene su propio archivo de base, así que ningún agente lee datos de otra.</figcaption>
+</figure>
+
+<h3>3.1 Agentes, tools y datos</h3>
+<table>
+<tr><th>Agente</th><th>Datos y tools</th><th>Por qué</th></tr>
+<tr><td>Router</td><td>Ninguno. Devuelve, para cada área, la parte de la consulta que le toca o <code>null</code></td><td>Decide quién responde con una sola llamada; el código ejecuta y no reescribe las respuestas</td></tr>
+<tr><td>Marketing</td><td>Los tres roles de la Etapa 1, con su guía y su historial</td><td>La consigna pide reutilizarlo como un área más</td></tr>
+<tr><td>Supervisor RRHH</td><td>Sin acceso directo; tools <code>politicas_rrhh</code>, <code>datos_empleados</code>, <code>modelo_attrition</code></td><td>Envuelve a tres subagentes (patrón de la Clase 4) y resuelve preguntas que mezclan fuentes</td></tr>
+<tr><td>Políticas RRHH</td><td>Manual en PDF por RAG (33 fragmentos); <code>consultar_manual_rrhh</code></td><td>Responde solo con el manual y cita la sección</td></tr>
+<tr><td>SQL empleados</td><td>Tabla <code>empleados</code> en <code>rrhh.db</code>; solo <code>sql_db_query</code></td><td>Preguntas exploratorias sobre los datos</td></tr>
+<tr><td>Attrition</td><td>Modelo y empleados; <code>predecir_renuncia</code>, <code>interpretar_modelo</code>, <code>simular_escenario</code></td><td>Una tool por capacidad; una sola para toda simulación</td></tr>
+<tr><td>Supervisor Supply</td><td>Sin acceso directo; <code>datos_ventas</code>, <code>modelo_ventas</code></td><td>Igual que el de RRHH</td></tr>
+<tr><td>SQL ventas</td><td>Tabla <code>ventas</code> en <code>supply.db</code>; solo <code>sql_db_query</code></td><td>Totales, rankings y comparaciones históricas</td></tr>
+<tr><td>Modelo de ventas</td><td>Modelo, histórico y clima; <code>predecir_ventas</code>, <code>interpretar_modelo_ventas</code>, <code>simular_escenario_ventas</code>, <code>pronosticar_ventas_proxima_semana</code></td><td>Responde preguntas hipotéticas y el pronóstico semanal</td></tr>
+</table>
+
+<h3>3.2 Datos y agentes SQL</h3>
+<p>Los datos se guardan en dos bases SQLite, <code>rrhh.db</code> (2.000 empleados) y <code>supply.db</code> (7.200 filas de ventas), que el código arma desde los CSV de <code>datos/etapa2/</code> y se abren con <code>mode=ro</code>: un <code>DELETE</code> o <code>DROP</code> falla con «attempt to write a readonly database». Cada agente SQL usa <code>SQLDatabaseToolkit</code> pero recibe solo la tool <code>sql_db_query</code> y el esquema en el prompt. <strong>Alternativa descartada:</strong> una base en la nube (Supabase). Funcionó, pero el zip de entrega no lleva el <code>.env</code> y quien corrige no tendría las credenciales; además, una de nuestras pruebas de solo lectura borró una tabla porque el pooler ignoraba la opción. Otras descartadas: Postgres local con Docker (obliga a instalar un servicio) y SQLite en memoria (no deja un archivo inspeccionable). También se quitó del toolkit la tool que revisa la consulta: agregaba una llamada al modelo por consulta, que llegó a repetirse 6 veces, y bajó las consultas de 42–45 s a 1–2 s con los mismos resultados.</p>
+
+<h3>3.3 Modelo de attrition</h3>
+<p><strong>Datos y variables.</strong> 2.000 empleados, sin nulos ni identificadores duplicados, con 28,3 % de renuncias (566). Entran 8 variables numéricas y 4 categóricas. Se excluyen el identificador y el sueldo bruto, porque se mueve junto con el sueldo respecto del mercado y haría incoherentes las simulaciones de sueldo; además no aporta (AUC 0,7772 sin ella, 0,7766 con ella).</p>
+<p><strong>Validación.</strong> La regla se fijó antes de ver resultados: partición estratificada 80/20, validación cruzada de 5 pliegues sobre el 80 %, gana el mayor ROC AUC y, si la diferencia es menor a 0,005, la regresión logística por interpretabilidad; el 20 % no interviene en la elección y el modelo elegido se reentrena con los 2.000 empleados.</p>
+<table>
+<tr><th>Modelo</th><th>AUC (validación cruzada)</th><th>PR-AUC</th><th>Log-loss</th><th>AUC (prueba)</th></tr>
+<tr><td>Regresión logística</td><td>0,777 (±0,035)</td><td>0,609</td><td>0,492</td><td>0,814</td></tr>
+<tr><td>LightGBM</td><td>0,746 (±0,027)</td><td>0,545</td><td>0,523</td><td>0,801</td></tr>
+</table>
+<p>Ganó la logística. Se probaron tres configuraciones más chicas de LightGBM (AUC de 0,748 a 0,761) para descartar que perdiera por una mala configuración. Interpretamos que los patrones del archivo, sintético según la consigna, son casi lineales.</p>
+<p><strong>Qué encontramos al interpretarlo</strong> (importancia por permutación y sentido del efecto). Los factores que más pesan son el clima laboral (−8,2 puntos porcentuales de probabilidad por desvío estándar), el sueldo respecto del mercado (−7,9), los meses sin aumento (+8,7), las horas extra (+6,9) y las capacitaciones (−4,3). Atención al cliente suma 8,9 puntos y Administración y Finanzas resta 4,2. La modalidad casi no aporta una vez controlado el resto: el trabajo presencial renuncia más en bruto, pero lo explican el área y el centro. Son asociaciones del archivo, no causas.</p>
+<p><strong>Tools.</strong> <code>simular_escenario</code> es una sola tool para toda simulación: variable, cambio absoluto o porcentual, un tope (para «acercar el sueldo 10 puntos al mercado» no se toca a quien ya lo supera), un filtro por grupo y el recorte al rango observado. Devuelve empleados modificados, en riesgo antes y después, y renuncias esperadas (suma de probabilidades), porque «en riesgo» depende del umbral de 0,5 y la suma no. Con ella, acercar el sueldo 10 puntos baja el riesgo de 374 a 256 empleados (118 dejan de estar en riesgo) y las renuncias esperadas de 565,8 a 493,2; el cálculo se verificó aparte con pandas.</p>
+
+<h3>3.4 Modelo de ventas y clima por MCP</h3>
+<p><strong>Datos.</strong> 200 semanas (2023 a octubre de 2026) por 6 regiones y 6 categorías. Se predicen las unidades semanales con temperatura, lluvia, precio del cobre, región y categoría. Una exploración previa mostró que las categorías reaccionan en sentidos distintos (el calor sube Aires y Jardín y baja Calefacción; el cobre pesa en Aires y Electro), lo que justifica pendientes propias por categoría.</p>
+<p><strong>Validación temporal</strong> (mezclar semanas filtraría el futuro al pasado): las últimas 40 semanas quedan como prueba y con las 160 anteriores se hace validación expansiva de 3 pliegues. La métrica es WAPE y no MAPE, porque hay semanas con muy pocas unidades. Gana el menor WAPE y, ante una diferencia relativa menor al 2 %, el más simple.</p>
+<table>
+<tr><th>Modelo</th><th>WAPE (validación)</th><th>WAPE (prueba)</th><th>R² (prueba)</th></tr>
+<tr><td>Promedio histórico</td><td>0,244</td><td>0,211</td><td>0,918</td></tr>
+<tr><td>GLM de Poisson (elegido)</td><td>0,092</td><td>0,092</td><td>0,980</td></tr>
+<tr><td>LightGBM (objetivo Poisson)</td><td>0,118</td><td>0,099</td><td>0,977</td></tr>
+</table>
+<p>El GLM de Poisson queda con ventaja clara; un GLM cuadrático empató y por la regla perdió. El promedio histórico falla casi por completo donde el clima manda (98 % de error en Aires, 60 % en Calefacción). Al interpretarlo: +1 °C sube 18,5 % las ventas de Aires y baja 14,8 % las de Calefacción; +10 % de cobre baja 15,6 % Aires y 13,0 % Electro; Cocina y Muebles casi no reaccionan. Esto responde la consulta del cobre: con +20 %, Aires cae 28,7 % y Electro 24,3 %, aunque ese valor sale de lo observado y la extrapolación es menos confiable (la respuesta lo avisa).</p>
+<p><strong>Clima.</strong> <code>mcp_weather_server</code> se conecta con <code>MultiServerMCPClient</code> y se usa la tool <code>get_weather_byDateTimeRange</code>. Cada llamada devuelve unas 168 filas horarias (cerca de 100.000 caracteres): el código extrae el JSON, agrupa por día y calcula la temperatura media y la lluvia de la semana, de modo que el modelo recibe un resumen de unos 1.100 caracteres. «La semana que viene» es de lunes a domingo. Si el MCP falla, se usa <code>pronostico_clima.csv</code> y la respuesta informa el motivo. El cobre no tiene pronóstico: se usa el último valor observado y se declara como supuesto. <strong>Descartado:</strong> pedirle al LLM que consulte el clima y arme la predicción (números intermedios que podría copiar mal) y usar siempre el CSV.</p>
+
+<h3>3.5 Límites de alcance y mínimo privilegio</h3>
+<ul>
+<li><strong>Fuera de alcance.</strong> Si el router deja las tres áreas en <code>null</code>, <strong>el código</strong> devuelve un mensaje fijo de rechazo; no depende de que el modelo se anime a negarse (consulta 8, 0,8 s).</li>
+<li><strong>Datos por área.</strong> Cada área tiene su propio archivo de base: la de RRHH no contiene <code>ventas</code> y viceversa (<code>no such table</code>). Los supervisores no acceden a datos, solo a las tools de su área, y cada agente SQL recibe una única tool de lectura.</li>
+<li><strong>Lectura y evidencia.</strong> Las bases se abren en solo lectura; el agente de políticas recibe los fragmentos del manual que el código buscó con la pregunta completa, para que no afirme que «el manual no dice» algo que no buscó.</li>
+<li><strong>Caso límite propio (consulta propia 2).</strong> Ante «un post Premium que mencione el sueldo promedio de Tecnología», el router separó el pedido: el post fue a Marketing, que no puede leer datos de empleados, y la pregunta del sueldo a RRHH, que sí. Cada área respondió con su parte y el sistema no cruzó datos entre ellas: el post salió sin la cifra y RRHH la informó aparte.</li>
+</ul>
+
+<h3>3.6 Tiempos de respuesta</h3>
+<p>Ocho consultas oficiales (con su texto exacto) y dos propias, de punta a punta, con Groq y el MCP reales, el 3/12/2026, una corrida por consulta y 20 s de pausa entre una y otra (no cuenta). El router, RRHH y Supply usan <code>gpt-oss-20b</code>; Marketing, su configuración de la Etapa 1 (<code>gpt-oss-120b</code>). «Ruta» es la decisión del router; «Área» es el tiempo de cada especialista.</p>
+<table><tr><th>Consulta</th><th>Áreas</th><th>Ruta (s)</th><th>Área (s)</th><th>Total (s)</th><th>Resultado</th></tr><tr><td>1. Post de Instagram para Premium (aires acondicionados)</td><td>Marketing</td><td>0,5</td><td>43,2</td><td><strong>43,7</strong></td><td>Pieza completa, con hashtags</td></tr><tr><td>2. Días remotos y reintegro de internet</td><td>RRHH</td><td>0,5</td><td>2,3</td><td><strong>2,8</strong></td><td>3 días; factura antes del día 5</td></tr><tr><td>3. Mayor tasa de renuncia: área y centro</td><td>RRHH</td><td>0,3</td><td>2,7</td><td><strong>3,1</strong></td><td>Atención al cliente 40 %; CD Córdoba 43,1 %</td></tr><tr><td>4. Factores de renuncia y simulación de sueldos</td><td>RRHH</td><td>0,3</td><td>4,2</td><td><strong>4,5</strong></td><td>118 empleados dejan de estar en riesgo</td></tr><tr><td>5. Categoría más vendida en 2025 y región</td><td>Supply</td><td>0,3</td><td>2,5</td><td><strong>2,8</strong></td><td>Electro (179.728); AMBA (74.894)</td></tr><tr><td>6. Cobre +20 %: Electro y Aires</td><td>Supply</td><td>0,5</td><td>18,5</td><td><strong>19,0</strong></td><td>Electro −24,3 %; Aires −28,7 %</td></tr><tr><td>7. Aires esperados en Cuyo la semana próxima</td><td>Supply</td><td>0,5</td><td>14,7</td><td><strong>15,1</strong></td><td>68,4 unidades (20,3 °C; 15,1 mm)</td></tr><tr><td>8. «¿Quién ganó el Mundial 2022?»</td><td>ninguna</td><td>0,8</td><td>—</td><td><strong>0,8</strong></td><td>Rechazo fijo del código</td></tr><tr><td>Propia 1: empleados en Logística y aires en AMBA</td><td>RRHH, Supply</td><td>0,6</td><td>1,6 + 4,9</td><td><strong>7,2</strong></td><td>359 empleados; 406,3 aires</td></tr><tr><td>Propia 2: post Premium con el sueldo promedio de Tecnología</td><td>Marketing, RRHH</td><td>1,4</td><td>24,7 + 1,6</td><td><strong>27,7</strong></td><td>Post sin el sueldo; RRHH informa el promedio</td></tr></table>
+<p><strong>De dónde sale la diferencia.</strong> Cuando solo se decide la ruta (consulta 8) son 0,8 s: una llamada al modelo. Con un especialista de RRHH o Supply que hace una sola búsqueda en el manual o una consulta SQL (consultas 2, 3 y 5), son de 2,8 a 3,1 s: la ruta más la llamada del supervisor y la del subagente. La consulta 4 pasa por el modelo de attrition y tardó 4,5 s en esta corrida (en otras tardó mucho más; no se aisló la causa). Supply es más lento cuando hay que correr el modelo de ventas: la 6 (19,0 s) suma al supervisor un agente que traduce el pedido a variable y cambio y lee un resultado por categoría, y la 7 (15,1 s) agrega además la espera del MCP de clima, que ronda los 2 s. La propia 1 (7,2 s) ejecuta dos especialistas uno tras otro. Marketing es el más pesado: sus tres roles y la ronda de corrección con <code>gpt-oss-120b</code> llevan de 25 a 44 s (consultas 1 y propia 2). La variabilidad es grande: la misma consulta 4 tardó 4,5 s hoy y 57 s en otra corrida, y la 3 pasó de 30 s a 3 s. No lo aislamos; la hipótesis es que son esperas y reintentos por el límite de 8.000 tokens por minuto de Groq, que penaliza las consultas largas cuando hay otras corridas en el mismo minuto.</p>
+
+<h3>3.7 Decisiones de diseño y alternativas descartadas</h3>
+<table>
+<tr><th>Decisión</th><th>Alternativa descartada y motivo</th></tr>
+<tr><td>Router + código que ejecuta y no reescribe</td><td>Orquestador con las áreas como tools: agrega dos llamadas y su redacción puede alterar cifras ya verificadas</td></tr>
+<tr><td>Áreas una tras otra</td><td>En paralelo: acortaría las consultas mixtas, pero con 8.000 tokens por minuto agravaría los errores 429</td></tr>
+<tr><td>Supervisor por área con subagentes</td><td>Un solo agente con ocho tools sueltas (un modelo de 20.000 millones de parámetros elige peor con tantas) o un clasificador que ejecute un solo subagente (no resuelve preguntas que mezclan fuentes). Costo asumido: al menos dos llamadas extra</td></tr>
+<tr><td>Salida estructurada del router: tool calling y, si Groq la rechaza, JSON Schema nativo</td><td>Usar un solo formato: ninguno sirve para todas las consultas. Con tool calling, si ninguna área corresponde el modelo llama a una tool inexistente (HTTP 400); con JSON Schema, una consulta oficial devolvía una generación vacía 4 de 4 veces. Se detectó al probar la app y el respaldo está cubierto por una prueba</td></tr>
+<tr><td>Una tool general de simulación por modelo</td><td>Una tool por tipo de pregunta, que la consigna desaconseja</td></tr>
+<tr><td>Marketing reutilizado por adaptador con intercambio de módulos en cada llamada</td><td>Copiar la Etapa 1 (dos versiones divergirían) o dejar su carpeta en el <code>sys.path</code> (<code>import tools</code> resolvería al módulo equivocado; el primer intento falló en la práctica)</td></tr>
+</table>
+
+<h3>3.8 A2A (extra opcional)</h3>
+<p>No se implementó: se priorizó cerrar los requisitos obligatorios y validar los dos modelos.</p>
+
+<h2>4. Limitaciones conocidas</h2>
+<ul>
+<li><strong>Modelos.</strong> Ambos describen asociaciones de un histórico (sintético, según la consigna), no causas. «En riesgo» (probabilidad ≥ 0,5) es una convención nuestra. En ventas, un WAPE de 9 % probablemente se acerca al ruido propio de los datos y la extrapolación a un cobre fuera de lo observado es menos confiable. LightGBM se probó con cuatro configuraciones, no con una búsqueda sistemática.</li>
+<li><strong>Variabilidad y tiempos.</strong> Hicimos una corrida por consulta, sin desvío estándar. La misma consulta (la 4) tardó entre 4,5 y 57 s en corridas distintas; la hipótesis es que son esperas y reintentos por el límite de 8.000 tokens por minuto de Groq, pero no se midió. Los pronósticos de clima cambian entre corridas, así que las cifras de las consultas 7 y propia 1 dependen del momento y de la temperatura declarada en la respuesta.</li>
+<li><strong>Proveedor.</strong> El plan gratuito de <code>gpt-oss-20b</code> tiene un tope diario de 200.000 tokens que agotamos probando; el sistema lo informa con un mensaje explícito, sin inventar contenido, pero impide responder hasta que se renueva.</li>
+<li><strong>Interpretación de preguntas.</strong> Una pregunta ambigua puede responderse de dos maneras: con la redacción oficial, «¿qué área tiene la mayor tasa de renuncia? ¿Y qué centro?» se contesta por separado (Atención al cliente 40 %; CD Córdoba 43,1 %), pero una reformulación («el área y el centro con mayor tasa») se contestó como una sola combinación (55 %).</li>
+<li><strong>Marketing.</strong> Aprobado por el revisor y por una persona del equipo, pero no se hizo una evaluación editorial sistemática ni se midió la variabilidad entre corridas. Las piezas con beneficio sin definir salen con marcadores, por decisión de diseño. El CSV tiene 9 filas: se guardó solo la pieza cuyo pedido lo solicitaba.</li>
+<li><strong>Entornos.</strong> Probado en macOS y Windows (Etapa 1) y en macOS (Etapa 2); la Etapa 2 en Windows no se probó. Las dependencias no tienen versiones fijas salvo en el archivo de bloqueo de Windows.</li>
+</ul>
+
+</body>
+</html>

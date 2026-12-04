@@ -11,6 +11,7 @@ main.py solo usa responder(pregunta) -> {"respuesta": str, "detalle": list[dict]
 import time
 from functools import lru_cache
 
+from groq import BadRequestError
 from pydantic import BaseModel, Field
 
 from comun import ERRORES_DEL_PROVEEDOR, crear_llm, error_del_proveedor
@@ -61,12 +62,24 @@ TITULOS = {"marketing": "Marketing", "rrhh": "Recursos Humanos", "supply": "Supp
 
 
 @lru_cache(maxsize=1)
-def _router():
-    return crear_llm().with_structured_output(Ruta, method="json_schema")
+def _routers():
+    """Dos formas de pedirle a Groq la salida estructurada. Ninguna sirve para todas las
+    consultas: con tool calling, si ninguna área corresponde el modelo llama a una tool
+    inexistente (HTTP 400 tool_use_failed); con JSON Schema nativo, algunas consultas
+    válidas devuelven una generación vacía (HTTP 400 json_validate_failed). Se usa la
+    primera y, si Groq rechaza el formato, la segunda."""
+    llm = crear_llm()
+    return (llm.with_structured_output(Ruta),
+            llm.with_structured_output(Ruta, method="json_schema"))
 
 
 def _decidir_ruta(pregunta: str) -> Ruta:
-    return _router().invoke([("system", PROMPT_ROUTER), ("user", pregunta)])
+    mensajes = [("system", PROMPT_ROUTER), ("user", pregunta)]
+    principal, respaldo = _routers()
+    try:
+        return principal.invoke(mensajes)
+    except BadRequestError:  # el límite de uso (429) no se reintenta por otro camino
+        return respaldo.invoke(mensajes)
 
 
 def responder(pregunta: str) -> dict:
