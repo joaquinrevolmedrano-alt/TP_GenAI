@@ -236,7 +236,7 @@ La sección 7 de la guía enumera beneficios y enfoques para los segmentos; la s
 
 ## 29/11/2026 · Decisión para el informe: beneficio sin definir · E1-04, D-01
 
-Decisión de diseño acordada con Mati D: cuando la guía exija un beneficio y el pedido no lo defina, el agente redacta el mensaje completo con `[beneficio a definir]`, sin elegir una promoción ni inventar porcentaje, código o vigencia. Sus condiciones legales también quedan pendientes. Si el beneficio fue indicado, se utiliza. Una pieza con marcador puede ser aprobada y guardada si el revisor la considera adecuada; el marcador no bloquea su guardado. Esta decisión aborda la tensión entre la guía, que pide un beneficio con legales en recuperación; la consigna, que prohíbe inventar datos; y la consulta de prueba, que no aporta el beneficio. Incluir esta justificación en el informe; no atribuir el marcador literal a una exigencia textual del TP.
+Decisión de diseño acordada con Mati D: cuando la guía exija un beneficio y el pedido no lo defina, el agente redacta el mensaje completo con `[PENDIENTE: beneficio a definir]`, sin elegir una promoción ni inventar porcentaje, código o vigencia. Sus condiciones legales también quedan pendientes. Si el beneficio fue indicado, se utiliza. El Revisor puede aprobar la respuesta con marcadores cuando estos son la salida acordada para no inventar y el resto de la pieza cumple; si el pedido solicita guardarla, también puede registrarse con sus marcadores. Esta decisión aborda la tensión entre la guía, que pide un beneficio con legales en recuperación; la consigna, que prohíbe inventar datos; y la consulta de prueba, que no aporta el beneficio. Incluir esta justificación en el informe; no atribuir el marcador literal a una exigencia textual del TP.
 
 Prueba real posterior con el email oficial y modelo original: el flujo terminó en 65 segundos sobre un CSV temporal, pero no respetó la decisión. El segundo borrador inventó un cupón de 10 % y vigencia de 30 días en vez de usar el marcador; el revisor no identificó la invención y mantuvo el borrador sin aprobar por otras observaciones. Resultado: corrección no validada, E1-04 continúa abierta. El CSV original quedó intacto. Reporte local no versionado: `.cache/evaluacion-beneficio-2026-11-29.json`. No se repitió la llamada.
 
@@ -358,3 +358,37 @@ Se amplió el máximo de salida de Pieza/MensajeWhatsApp de 2048 a 4096 y se baj
 ## 29/11/2026 · Reintento de email 120B/medium · E1-04
 
 A pedido de Mati D se repitió la consulta oficial con `openai/gpt-oss-120b`, esfuerzo `medium` y presupuesto de salida del Redactor en 4096. Tras 56,58 s, Groq devolvió `RateLimitError`, HTTP 429, `rate_limit_exceeded`, tipo `tokens`, en la fase Redactor. No se obtuvo borrador; no hay contenido editorial que evaluar. No se reintentó. El CSV original mantuvo su SHA-256 y la copia temporal no cambió; conserva ocho filas. Reporte local: `.cache/evaluacion-email-120b-medium-reintento-20261129-193042.json`. E1-04 permanece abierta hasta contar con una respuesta completa.
+
+
+## 03/12/2026 · Email 120B/medium tras renovar tokens · E1-04
+
+La consulta oficial «Escribí un email para recuperar a clientes que tuvieron problemas con una entrega» completó el grafo con `openai/gpt-oss-120b`/`medium` en 102,66 s: estratega, redactor, revisión, una corrección y segunda revisión. El resultado quedó como borrador pendiente, no aprobado, con `[PENDIENTE: beneficio]` y `[PENDIENTE: legales]`; esos marcadores respetan la decisión de diseño ante datos comerciales no definidos. El CSV original conservó su SHA-256 y la copia temporal no fue modificada. No se hizo otra consulta después de esta corrida capturada.
+
+La combinación «Si tenés alguna duda o necesitás asistencia, respondé a este correo» y `[Botón: Obtener beneficio]` no se considera error: la primera es el canal directo que pide la guía para recuperación; el segundo es la acción promocional. No se objeta «Estamos revisando lo ocurrido y tomando medidas para que no se repita»: la guía pide contar qué se hace para mejorar y no se promete un plazo.
+
+La falla de revisión sí revela una contradicción del prompt. En la primera revisión, el modelo clasificó `[beneficio a definir]` como `sin_respaldo` y pidió quitarlo o usar un marcador, aunque ya era un marcador. En la segunda, lo reconoció como marcador y aun así devolvió `pedir_datos`. El prompt indicaba tanto «Si falta un beneficio exigido, pedí uno» como «Aprobá si cumple, incluidos los marcadores». Se quitó la instrucción de pedir un beneficio y se aclaró que el marcador acordado no desaprueba por sí solo: si el resto cumple, el Revisor puede aprobarlo. La corrección conserva la verificación determinística de que un marcador literal no se clasifique como dato sin respaldo. La revisión editorial de email queda por repetir; no se hicieron nuevas llamadas al modelo.
+
+Nota operativa: la primera ejecución del día llegó a devolver el flujo, pero el proceso falló al imprimir un emoji en la consola Windows con codificación `cp1252`; por eso no quedó capturada su salida. Se repitió una vez con salida ASCII escapada para poder revisar el borrador. La segunda salida es la evidencia citada arriba.
+
+
+## 03/12/2026 · Email 120B/medium tras aclarar el veredicto de marcadores · E1-04
+
+Se repitió una sola vez el email oficial sobre copia temporal del historial con `openai/gpt-oss-120b` y esfuerzo `medium`. El grafo completó estratega, redactor y revisor en 46,73 s; el Revisor aprobó en la primera revisión. Clasificó `[beneficio a definir]` y `[PENDIENTE: legales aplicables al beneficio a definir]` como `marcador`, no como dato sin respaldo. La salida no inventó una promoción concreta y mantuvo un botón más el canal directo por respuesta al email. No se observó un incumplimiento grave de la guía o la consigna que justifique otra corrección. No se pidió guardar: los hashes del CSV original y de la copia temporal se mantuvieron iguales. E1-04 sigue abierta hasta evaluar las otras tres consultas oficiales.
+
+### Texto para el informe final · D-01
+
+La guía de marca pide un beneficio concreto y sus legales para recuperar clientes, pero solo da un cupón como ejemplo: no incluye un catálogo de beneficios u ofertas autorizadas. La consigna exige no inventar datos como precios, plazos o códigos, y el pedido de prueba no especifica ningún beneficio. Por eso decidimos entregar el email completo con `[beneficio a definir]` y los legales marcados como pendientes, en lugar de inventar una promoción. No es un olvido ni una falta de revisión: en la corrida real del 03/12/2026, el Revisor identificó ambos campos como marcadores y aprobó la pieza. El pedido no solicitó guardarla, por eso el CSV quedó intacto; si se pide guardar una pieza aprobada con marcadores, se registra tal cual.
+
+
+## 03/12/2026 · Cierre de E1-04 y E1-05 · cuatro consultas oficiales
+
+| Consulta | Resultado real | Duración |
+| --- | --- | ---: |
+| Instagram Premium, muebles de exterior | Revisor aprobó después de una corrección | 100,90 s |
+| Email de recuperación de entrega | Revisor aprobó con `[beneficio a definir]` y legales pendientes | 46,73 s |
+| WhatsApp Nuevos, 15 % en Cocina y guardar | Revisor aprobó con el enlace a bases marcado; se agregó una fila al CSV | 64,26 s |
+| Push Recurrentes, aires acondicionados | Revisor aprobó; Mati D revisó y aprobó la salida | 79,97 s |
+
+El CSV pasó de ocho a nueve registros. La nueva fila es el WhatsApp aprobado, guardado con tildes y emojis UTF-8; conserva `[PENDIENTE: enlace a bases]` porque el pedido no proporcionó una URL oficial. La copia temporal de la corrida confirmó la escritura antes de registrar la misma pieza en el archivo de entrega. No se guardaron Instagram, Email ni Push porque esos pedidos no solicitaron guardado.
+
+Verificación técnica al cierre: `python -m unittest discover -s tests -v` ejecutó 44 tests, todos OK. `python scripts/verificar_funcionamiento.py` pasó después de actualizar el CSV: dependencias, ambas interfaces, PDF, 26 chunks, FAISS, lectura y escritura temporal y CSV original intacto. La suite y el script no consumen API de Groq. No se ejecutó la verificación `--live` adicional porque las cuatro consultas se probaron individualmente.

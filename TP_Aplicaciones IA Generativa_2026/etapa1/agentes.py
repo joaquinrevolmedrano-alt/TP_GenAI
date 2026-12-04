@@ -38,7 +38,8 @@ POLITICA_FUENTES = (
     "para uno necesario usá [PENDIENTE: dato]. Un cupón no necesita un código inventado: omitilo o "
     "escribí [PENDIENTE: código] si el texto lo requiere. Fechas y enlaces desconocidos llevan marcadores. "
     "Borradores, brief y observaciones del revisor no son fuentes que autoricen datos nuevos. "
-    "Esta política también rige en la corrección. Los marcadores no impiden aprobar ni guardar.\n"
+    "Esta política también rige en la corrección. Un marcador bien usado no es un dato inventado "
+    "ni un motivo para desaprobar por sí solo.\n"
     "ALCANCE EDITORIAL\n"
     "Aplicá cada regla recuperada solo cuando corresponda al pedido. Un anuncio puede ir sin beneficio; "
     "un push de categoría no implica una línea nueva. Creá títulos, ideas y hashtags. "
@@ -455,13 +456,18 @@ def _revisor(estado):
         "Con vigencia_actual null, las fechas "
         "de la promoción deben quedar como marcadores. "
         "Para marcador o sin_respaldo usá fuente_id y evidencia vacíos; "
-        "un marcador no es un dato inventado. "
+        "un marcador no es un dato inventado. Si un dato de la pieza está escrito literalmente "
+        "como [PENDIENTE: ...] o [beneficio a definir], clasificá ese dato como marcador, nunca "
+        "como sin_respaldo. "
         "Si no hay datos de estas clases, la lista queda vacía. "
         "Si hay datos sin respaldo, usá corregir e indicá quitarlos o reemplazarlos por marcadores. "
         "Revisá también datos introducidos en la segunda redacción.\n"
         "2. REVISIÓN EDITORIAL\n"
-        "Comprobá requisitos aplicables de guía y pedido. Si falta un beneficio exigido, pedí uno "
-        "según FUENTES Y BENEFICIOS; no propongas valores sin fuente. "
+        "Comprobá requisitos aplicables de guía y pedido. Si la guía exige un beneficio que el "
+        "pedido no define y la pieza lo representa con [PENDIENTE: beneficio a definir] y deja "
+        "pendientes sus legales, no pidas ni elijas un beneficio: ese marcador es la respuesta "
+        "acordada para no inventar. Si el resto cumple, aprobá la pieza; no la desapruebes solo "
+        "porque el beneficio y sus legales están marcados como pendientes. "
         "Python proporciona errores_formato: no recalcules largos, hashtags ni emojis. "
         "No bloquees por recomendaciones, expresiones publicitarias generales ni voseo correcto. "
         "No afirmes que falta algo presente: titulo es el asunto y [Botón: texto] representa un botón. "
@@ -471,14 +477,22 @@ def _revisor(estado):
         "El historial permite variar enfoques sin prohibir fórmulas de empatía recomendadas.\n"
         "VEREDICTO\n"
         "Consolidá ajustes reales en observacion, breve y con la regla aplicable. "
-        "Aprobá si cumple, incluidos los marcadores de datos no proporcionados. "
-        "No uses pedir_datos para confirmar invenciones: corregilas con omisión o marcadores.",
+        "Usá corregir solo para un defecto concreto que el redactor pueda reparar con las fuentes "
+        "disponibles. Aprobá si cumple, incluso si conserva marcadores de datos obligatorios que el "
+        "pedido no proporcionó. No agregues una pregunta al usuario por esos marcadores. "
+        "No uses pedir_datos para que el redactor o el usuario inventen una oferta.",
         {**_proyeccion(contexto, "revisor"),
          "pieza": pieza.model_dump(),
          "errores_formato": formato},
     ))
-    errores_evidencia = comprobar_citas(
-        [dato.model_dump() for dato in editorial.comprobacion_datos], fuentes)
+    comprobaciones = [dato.model_dump() for dato in editorial.comprobacion_datos]
+    texto_pieza = f"{pieza.titulo}\n{pieza.texto}"
+    for dato in comprobaciones:
+        literal = dato["dato"].strip()
+        if (literal in texto_pieza and
+                (literal.lower().startswith("[pendiente:") or literal.lower() == "[beneficio a definir]")):
+            dato.update(resultado="marcador", fuente_id="", evidencia="")
+    errores_evidencia = comprobar_citas(comprobaciones, fuentes)
     errores_evidencia.extend(comprobar_contacto(
         contexto.decision["requiere_contacto_directo"], editorial.contacto_directo, pieza.texto))
     observaciones = [f"- Formato: {error}" for error in formato]
@@ -490,7 +504,7 @@ def _revisor(estado):
         veredicto = "corregir"
     revision = Revision(veredicto=veredicto,
                         contacto_directo=editorial.contacto_directo,
-                        comprobacion_datos=editorial.comprobacion_datos,
+                        comprobacion_datos=[ComprobacionDato(**dato) for dato in comprobaciones],
                         observacion="\n".join(observaciones) or "Sin observaciones de formato ni editoriales.")
     return {"revision": revision,
             "detalle": _detalle(estado, f"Revisor · {revision.veredicto}",

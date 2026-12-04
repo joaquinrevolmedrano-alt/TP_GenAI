@@ -45,3 +45,11 @@ Referencias: [entornos virtuales de Python](https://docs.python.org/3/library/ve
 ## Formato de entradas futuras
 
 Fecha / autor o rama / ID de tarea / decisión y alternativa / archivos afectados / comando y resultado / limitación o próximo paso. No registrar secretos ni copiar conversaciones completas.
+
+## 03/12/2026 · Cierre de evaluación de Marketing · E1-04, E1-05, E1-09
+
+- Las cuatro consultas oficiales se ejecutaron con el modelo acordado y el Revisor aprobó las cuatro piezas: Instagram Premium, email de recuperación, WhatsApp para Nuevos con 15 % en Cocina y push para Recurrentes sobre aires acondicionados. La aprobación del push se confirmó como decisión editorial del equipo.
+- En WhatsApp faltaba el enlace oficial a las bases. Siguiendo la decisión acordada, el borrador aprobado conserva `[PENDIENTE: enlace a bases]`; se guardó a pedido del usuario. El CSV quedó con nueve filas, preservando las ocho anteriores. Los borradores con marcadores no se consideran piezas listas para publicar.
+- Criterio para casos futuros: si falta un dato concreto promocional o legal, no inventarlo; mantener la pieza completa como borrador y marcar el dato como `[PENDIENTE: ...]`. La ausencia de un catálogo de beneficios frente a la prohibición de inventar beneficios es una tensión de la información entregada; el placeholder es la decisión de diseño acordada para no bloquear la evaluación ni presentar datos falsos. Incluir esta explicación en D-01.
+- Verificación posterior a la integración: `python -m unittest discover -s tests -v` (45 tests OK) y `python scripts/verificar_funcionamiento.py` (exit 0: imports, ambas interfaces, RAG de 26 fragmentos, ambas bases SQLite, modelos y lectura/escritura temporal). No se hizo otra llamada live al modelo.
+- Se cerró E1-01 a E1-09 en `docs/ROADMAP.md`. Quedan para el cierre global del TP la validación final de Etapa 2, el informe D-01 y el paquete D-02.
