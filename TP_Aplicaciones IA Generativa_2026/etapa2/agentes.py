@@ -62,7 +62,7 @@ TITULOS = {"marketing": "Marketing", "rrhh": "Recursos Humanos", "supply": "Supp
 
 @lru_cache(maxsize=1)
 def _router():
-    return crear_llm().with_structured_output(Ruta)
+    return crear_llm().with_structured_output(Ruta, method="json_schema")
 
 
 def _decidir_ruta(pregunta: str) -> Ruta:

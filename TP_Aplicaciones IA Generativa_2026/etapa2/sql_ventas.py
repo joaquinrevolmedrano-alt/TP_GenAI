@@ -23,7 +23,11 @@ usá strftime('%Y', semana) = '2025' (SQLite no tiene EXTRACT). El histórico ll
 un año incompleto: aclaralo si comparás con años completos.
 - Hay 6 regiones y 6 categorías. `unidades_vendidas` se suma para totales; no se promedian \
 promedios. Cuando pidan «qué categoría vendió más», sumá las unidades de cada categoría. \
-Si piden también la región, indicá la región donde esa categoría vendió más.
+Si piden también la región, indicá la región donde esa categoría vendió más: un "top 1" \
+agrupado por categoría y región NO responde la pregunta (da la celda más grande, no la \
+categoría más vendida). Hacelo en una sola consulta con una subconsulta: total por categoría \
+y, para la ganadora, el total por región. Informá el total de la categoría y, aparte, el de \
+la región.
 - Respondé breve: la conclusión primero y, si ayuda, los valores clave."""
 
 
